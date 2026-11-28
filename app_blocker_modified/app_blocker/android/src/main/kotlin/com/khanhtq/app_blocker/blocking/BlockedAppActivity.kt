@@ -50,6 +50,9 @@ class BlockedAppActivity : Activity() {
         const val ACTION_DISMISS = "com.khanhtq.app_blocker.DISMISS_BLOCK_SCREEN"
         const val EXTRA_BLOCKED_PACKAGE = "blocked_package"
 
+        /** Sent to the host app when an emergency unlock ends a focus session. */
+        const val ACTION_EMERGENCY_UNLOCK = "com.khanhtq.app_blocker.EMERGENCY_UNLOCK"
+
         /** `true` while this activity is in the resumed state. */
         @Volatile
         var isVisible: Boolean = false
@@ -448,6 +451,9 @@ class BlockedAppActivity : Activity() {
                 .remove("flutter.sessionEndTimeMillis")
                 .putLong("flutter.sessionEmergencyUnlockMillis", System.currentTimeMillis())
                 .apply()
+            // Lets the app remove its countdown and stop the end alarm,
+            // also while it's closed.
+            sendBroadcast(Intent(ACTION_EMERGENCY_UNLOCK).setPackage(packageName))
         }
 
         SessionTimes.clearRoutine(this)

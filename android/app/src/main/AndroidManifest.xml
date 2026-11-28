@@ -8,7 +8,7 @@
         android:label="Rest For More"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <receiver
+                <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver
@@ -19,6 +19,13 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".EmergencyUnlockReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.khanhtq.app_blocker.EMERGENCY_UNLOCK" />
             </intent-filter>
         </receiver>
         <activity

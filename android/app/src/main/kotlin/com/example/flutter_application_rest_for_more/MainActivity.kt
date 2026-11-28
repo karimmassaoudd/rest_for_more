@@ -25,7 +25,7 @@ class MainActivity : FlutterActivity() {
 
         // Same channel and id as the old notification, so it replaces it.
         private const val NOTIFICATION_CHANNEL_ID = "focus_countdown"
-        private const val NOTIFICATION_ID = 100
+        const val NOTIFICATION_ID = 100
         private const val EXTRA_LINK = "countdown_link"
     }
 

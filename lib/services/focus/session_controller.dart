@@ -290,10 +290,17 @@ class SessionController extends ChangeNotifier {
       hasStarted = false;
       remainingMillis = totalMillis;
       _notify();
-      onFinished?.call();
-      _stopSessionSafely();
-      _resetBreakState();
+      _finishTimeUp();
     });
+  }
+
+  /// Shows "Timer finished" only when the time really ran out: after an
+  /// emergency unlock the block screen already removed the end time.
+  Future<void> _finishTimeUp() async {
+    final unlockedEarly = await _session.endAt() == null;
+    if (!unlockedEarly) onFinished?.call();
+    await _stopSessionSafely();
+    _resetBreakState();
   }
 
   Future<void> _stopSessionSafely() async {
