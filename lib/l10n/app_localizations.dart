@@ -407,7 +407,7 @@ abstract class AppLocalizations {
   /// Text of the log-out confirm dialog.
   ///
   /// In en, this message translates to:
-  /// **'Your focus profiles and routines stay on this phone.'**
+  /// **'Your focus profiles, routines and history stay on this phone.'**
   String get profileLogoutMessage;
 
   /// Profile button and confirm label for deleting the account.
@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// Text of the delete-account confirm dialog.
   ///
   /// In en, this message translates to:
-  /// **'This permanently removes your account and backed-up data. This can\'t be undone.'**
+  /// **'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.'**
   String get profileDeleteMessage;
 
   /// Profile backup button (not built yet).
