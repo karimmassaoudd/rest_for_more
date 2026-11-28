@@ -29,6 +29,7 @@ class FocusSessionRecord {
     required this.blockedApps,
     required this.endReason,
     this.emergencyUnlocks = 0,
+    this.alwaysAvailableApps = const [],
     this.blockedAttempts = const {},
   });
 
@@ -58,6 +59,10 @@ class FocusSessionRecord {
 
   /// App ids that were actually blocked (without always-available apps).
   final List<String> blockedApps;
+
+  /// App ids that stayed usable during the session: the user's own
+  /// always-available apps plus the phone and messages apps.
+  final List<String> alwaysAvailableApps;
 
   final SessionEndReason endReason;
 
@@ -102,6 +107,7 @@ class FocusSessionRecord {
     'breaksTaken': breaksTaken,
     'breaksAllowed': breaksAllowed,
     'blockedApps': blockedApps,
+    'alwaysAvailableApps': alwaysAvailableApps,
     'endReason': endReason.name,
     'emergencyUnlocks': emergencyUnlocks,
     'blockedAttempts': blockedAttempts,
@@ -119,6 +125,8 @@ class FocusSessionRecord {
       breaksTaken: json['breaksTaken'] as int? ?? 0,
       breaksAllowed: json['breaksAllowed'] as int? ?? 0,
       blockedApps: (json['blockedApps'] as List?)?.cast<String>() ?? const [],
+      alwaysAvailableApps:
+          (json['alwaysAvailableApps'] as List?)?.cast<String>() ?? const [],
       endReason:
           SessionEndReason.values.asNameMap()[json['endReason']] ??
           SessionEndReason.stopped,

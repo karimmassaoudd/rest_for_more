@@ -181,6 +181,9 @@ class SessionController extends ChangeNotifier {
         plannedMillis: remainingMillis,
       );
       await _session.setBlockedApps(blocked);
+      await _session.setAlwaysAvailableApps(
+        await _blocking.alwaysAvailableApps(profile.id),
+      );
       await _readSessionState();
       _runTimer();
       await _alerts.scheduleEnd(

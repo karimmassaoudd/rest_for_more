@@ -25,6 +25,7 @@ class SessionStore {
   static const _breakMillisKey = 'sessionBreakMillis';
   static const _utcOffsetKey = 'sessionUtcOffsetMinutes';
   static const _blockedAppsKey = 'sessionBlockedApps';
+  static const _alwaysAvailableAppsKey = 'sessionAlwaysAvailableApps';
   static const _totalMillisKey = 'totalTimeInMillis';
   static const _customPresetsKey = 'customPresets';
 
@@ -83,6 +84,12 @@ class SessionStore {
     await prefs.setStringList(_blockedAppsKey, apps);
   }
 
+  /// The apps the user kept available when the session started.
+  Future<void> setAlwaysAvailableApps(List<String> apps) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_alwaysAvailableAppsKey, apps);
+  }
+
   /// Saves the session in the history, then forgets it (the timer settings
   /// stay). Safe to call twice: the second time there's nothing to save.
   Future<void> clear() async {
@@ -99,6 +106,7 @@ class SessionStore {
     await prefs.remove(_breakMillisKey);
     await prefs.remove(_utcOffsetKey);
     await prefs.remove(_blockedAppsKey);
+    await prefs.remove(_alwaysAvailableAppsKey);
   }
 
   /// Writes the history entry for the session that is ending.
@@ -134,6 +142,8 @@ class SessionStore {
           breaksTaken: prefs.getInt(_pausesUsedKey) ?? 0,
           breaksAllowed: prefs.getInt(_pausesAllowedKey) ?? 0,
           blockedApps: prefs.getStringList(_blockedAppsKey) ?? const [],
+          alwaysAvailableApps:
+              prefs.getStringList(_alwaysAvailableAppsKey) ?? const [],
           endReason: now >= end
               ? SessionEndReason.timeUp
               : SessionEndReason.stopped,

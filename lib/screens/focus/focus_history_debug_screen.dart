@@ -101,6 +101,8 @@ class _FocusHistoryDebugScreenState extends State<FocusHistoryDebugScreen> {
     'planned ${_duration(s.plannedMillis)}  focus ${_duration(s.focusMillis)}',
     'breaks ${s.breaksTaken}/${s.breaksAllowed}  (${_duration(s.breakMillis)})',
     'blocked ${s.blockedAppCount}: ${s.blockedApps.join(', ')}',
+    'available ${s.alwaysAvailableApps.length}: '
+        '${s.alwaysAvailableApps.join(', ')}',
     'emergency unlocks ${s.emergencyUnlocks}'
         '  attempts ${s.blockedAttemptsTotal}',
   ].join('\n');

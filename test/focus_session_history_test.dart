@@ -23,6 +23,7 @@ FocusSessionRecord _record({
   breaksTaken: breakMinutes > 0 ? 1 : 0,
   breaksAllowed: 1,
   blockedApps: const ['com.instagram.android', 'com.google.android.youtube'],
+  alwaysAvailableApps: const ['com.whatsapp'],
   endReason: endReason,
 );
 
@@ -49,6 +50,7 @@ Map<String, Object> _runningSession({
       'sessionBreakEndMillis': now + breakEndsIn.inMilliseconds,
     'sessionUtcOffsetMinutes': 60,
     'sessionBlockedApps': <String>['com.google.android.youtube'],
+    'sessionAlwaysAvailableApps': <String>['com.whatsapp'],
   };
 }
 
@@ -73,6 +75,7 @@ void main() {
       expect(record.emergencyUnlocks, 0);
       expect(record.blockedAttempts, isEmpty);
       expect(record.blockedApps, isEmpty);
+      expect(record.alwaysAvailableApps, isEmpty);
       expect(record.endReason, SessionEndReason.stopped);
     });
 
@@ -159,6 +162,7 @@ void main() {
       expect(record.focusMillis, 5 * 60000);
       expect(record.profileName, 'Read');
       expect(record.blockedApps, ['com.google.android.youtube']);
+      expect(record.alwaysAvailableApps, ['com.whatsapp']);
       expect(record.utcOffsetMinutes, 60);
     });
 

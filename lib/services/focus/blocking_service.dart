@@ -128,6 +128,15 @@ class BlockingService {
     return null;
   }
 
+  /// The apps that stay usable during the session: the user's own
+  /// always-available apps plus the phone and messages apps.
+  Future<List<String>> alwaysAvailableApps(String profileId) async {
+    final stored = await _alwaysAvailableStore.getAlwaysAvailableApps(
+      profileId,
+    );
+    return getHardAlwaysAvailableApps(stored.toSet()).toList();
+  }
+
   /// Blocks the profile's apps, except the always-available ones, and
   /// returns the ids that were actually blocked.
   /// Routines pass their own block-screen texts.
