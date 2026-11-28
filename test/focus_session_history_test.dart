@@ -24,6 +24,7 @@ FocusSessionRecord _record({
   breaksAllowed: 1,
   blockedApps: const ['com.instagram.android', 'com.google.android.youtube'],
   alwaysAvailableApps: const ['com.whatsapp'],
+  emergencyUnlockCancels: 1,
   endReason: endReason,
 );
 
@@ -76,6 +77,7 @@ void main() {
       expect(record.blockedAttempts, isEmpty);
       expect(record.blockedApps, isEmpty);
       expect(record.alwaysAvailableApps, isEmpty);
+      expect(record.emergencyUnlockCancels, 0);
       expect(record.endReason, SessionEndReason.stopped);
     });
 
@@ -240,6 +242,60 @@ void main() {
       });
       await SessionStore().clear();
       expect(await history.loadAll(), isEmpty);
+    });
+
+    test('emergency unlock: ends at the unlock time', () async {
+      final saved = _runningSession(
+        startedAgo: const Duration(minutes: 10),
+        endsIn: const Duration(minutes: 15),
+      );
+      final unlockedAt = DateTime.now().millisecondsSinceEpoch - 2 * 60000;
+      saved
+        ..remove('sessionEndTimeMillis')
+        ..['sessionEmergencyUnlockMillis'] = unlockedAt
+        ..['sessionEmergencyCancels'] = 2;
+      SharedPreferences.setMockInitialValues(saved);
+      final store = SessionStore();
+      expect(await store.hasExpired(), isTrue);
+      expect(await store.isActive(), isFalse);
+      await store.clear();
+
+      final record = (await history.loadAll()).single;
+      expect(record.endReason, SessionEndReason.emergencyUnlock);
+      expect(record.endedAt.millisecondsSinceEpoch, unlockedAt);
+      expect(record.focusMillis, 8 * 60000);
+      expect(record.emergencyUnlocks, 1);
+      expect(record.emergencyUnlockCancels, 2);
+      expect(record.completed, isFalse);
+    });
+
+    test('Stay focused taps are saved with a normal stop', () async {
+      final saved = _runningSession(
+        startedAgo: const Duration(minutes: 5),
+        endsIn: const Duration(minutes: 20),
+      );
+      saved['sessionEmergencyCancels'] = 1;
+      SharedPreferences.setMockInitialValues(saved);
+      await SessionStore().clear();
+
+      final record = (await history.loadAll()).single;
+      expect(record.endReason, SessionEndReason.stopped);
+      expect(record.emergencyUnlocks, 0);
+      expect(record.emergencyUnlockCancels, 1);
+    });
+
+    test('a new session starts without old emergency data', () async {
+      SharedPreferences.setMockInitialValues({
+        'sessionEmergencyCancels': 3,
+        'sessionEmergencyUnlockMillis': 1,
+      });
+      await SessionStore().setStartInfo(
+        startedAt: DateTime.now(),
+        plannedMillis: 60000,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt('sessionEmergencyCancels'), isNull);
+      expect(prefs.getInt('sessionEmergencyUnlockMillis'), isNull);
     });
   });
 }

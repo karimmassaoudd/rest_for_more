@@ -29,6 +29,7 @@ class FocusSessionRecord {
     required this.blockedApps,
     required this.endReason,
     this.emergencyUnlocks = 0,
+    this.emergencyUnlockCancels = 0,
     this.alwaysAvailableApps = const [],
     this.blockedAttempts = const {},
   });
@@ -68,6 +69,9 @@ class FocusSessionRecord {
 
   /// How often an emergency unlock was used during the session.
   final int emergencyUnlocks;
+
+  /// How often the user opened Emergency unlock but chose Stay focused.
+  final int emergencyUnlockCancels;
 
   /// Attempts to open a blocked app during the session, per app id
   /// ("you resisted Instagram 4 times"). Empty until this is recorded.
@@ -110,6 +114,7 @@ class FocusSessionRecord {
     'alwaysAvailableApps': alwaysAvailableApps,
     'endReason': endReason.name,
     'emergencyUnlocks': emergencyUnlocks,
+    'emergencyUnlockCancels': emergencyUnlockCancels,
     'blockedAttempts': blockedAttempts,
   };
 
@@ -131,6 +136,7 @@ class FocusSessionRecord {
           SessionEndReason.values.asNameMap()[json['endReason']] ??
           SessionEndReason.stopped,
       emergencyUnlocks: json['emergencyUnlocks'] as int? ?? 0,
+      emergencyUnlockCancels: json['emergencyUnlockCancels'] as int? ?? 0,
       blockedAttempts:
           (json['blockedAttempts'] as Map?)?.map(
             (app, count) => MapEntry(app as String, count as int),

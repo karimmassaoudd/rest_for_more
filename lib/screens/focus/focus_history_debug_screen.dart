@@ -104,6 +104,7 @@ class _FocusHistoryDebugScreenState extends State<FocusHistoryDebugScreen> {
     'available ${s.alwaysAvailableApps.length}: '
         '${s.alwaysAvailableApps.join(', ')}',
     'emergency unlocks ${s.emergencyUnlocks}'
+        ' (cancelled ${s.emergencyUnlockCancels})'
         '  attempts ${s.blockedAttemptsTotal}',
   ].join('\n');
 

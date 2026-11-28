@@ -26,6 +26,8 @@ class SessionStore {
   static const _utcOffsetKey = 'sessionUtcOffsetMinutes';
   static const _blockedAppsKey = 'sessionBlockedApps';
   static const _alwaysAvailableAppsKey = 'sessionAlwaysAvailableApps';
+  static const _emergencyUnlockKey = 'sessionEmergencyUnlockMillis';
+  static const _emergencyCancelsKey = 'sessionEmergencyCancels';
   static const _totalMillisKey = 'totalTimeInMillis';
   static const _customPresetsKey = 'customPresets';
 
@@ -76,6 +78,8 @@ class SessionStore {
     await prefs.setInt(_plannedKey, plannedMillis);
     await prefs.setInt(_utcOffsetKey, startedAt.timeZoneOffset.inMinutes);
     await prefs.setInt(_breakMillisKey, 0);
+    await prefs.remove(_emergencyUnlockKey);
+    await prefs.remove(_emergencyCancelsKey);
   }
 
   /// The apps that were actually blocked when the session started.
@@ -107,6 +111,8 @@ class SessionStore {
     await prefs.remove(_utcOffsetKey);
     await prefs.remove(_blockedAppsKey);
     await prefs.remove(_alwaysAvailableAppsKey);
+    await prefs.remove(_emergencyUnlockKey);
+    await prefs.remove(_emergencyCancelsKey);
   }
 
   /// Writes the history entry for the session that is ending.
@@ -116,7 +122,10 @@ class SessionStore {
     try {
       final prefs = await _fresh();
       final start = prefs.getInt(_startKey);
-      final end = prefs.getInt(_endTimeKey);
+      // Emergency unlock: the block screen removed the end time and saved
+      // when the user unlocked instead.
+      final unlockedAt = prefs.getInt(_emergencyUnlockKey);
+      final end = unlockedAt ?? prefs.getInt(_endTimeKey);
       if (start == null || end == null) return;
 
       // Ended while the app was closed: it ended at the planned end,
@@ -144,9 +153,13 @@ class SessionStore {
           blockedApps: prefs.getStringList(_blockedAppsKey) ?? const [],
           alwaysAvailableApps:
               prefs.getStringList(_alwaysAvailableAppsKey) ?? const [],
-          endReason: now >= end
+          endReason: unlockedAt != null
+              ? SessionEndReason.emergencyUnlock
+              : now >= end
               ? SessionEndReason.timeUp
               : SessionEndReason.stopped,
+          emergencyUnlocks: unlockedAt != null ? 1 : 0,
+          emergencyUnlockCancels: prefs.getInt(_emergencyCancelsKey) ?? 0,
         ),
       );
     } catch (error) {
@@ -165,8 +178,10 @@ class SessionStore {
     return end - (breakEnd > now ? breakEnd : now);
   }
 
-  /// True when a session was started and its time is up.
+  /// True when a session was started and is over: its time is up, or it
+  /// was ended with an emergency unlock on the block screen.
   Future<bool> hasExpired() async {
+    if ((await _fresh()).getInt(_emergencyUnlockKey) != null) return true;
     final left = await remainingMillis();
     return left != null && left <= 0;
   }
