@@ -128,9 +128,13 @@ class BlockingService {
     return null;
   }
 
-  /// Blocks the profile's apps, except the always-available ones.
+  /// Blocks the profile's apps, except the always-available ones, and
+  /// returns the ids that were actually blocked.
   /// Routines pass their own block-screen texts.
-  Future<void> startBlocking(BlockProfile profile, {String? subtitle}) async {
+  Future<List<String>> startBlocking(
+    BlockProfile profile, {
+    String? subtitle,
+  }) async {
     await _configureBlockScreen(
       subtitle: subtitle ?? '${profile.name} session in progress',
     );
@@ -146,6 +150,7 @@ class BlockingService {
         .toList();
 
     await _blocker.blockApps(toBlock);
+    return toBlock;
   }
 
   /// Unblocks everything and forgets the session, even if unblocking fails.

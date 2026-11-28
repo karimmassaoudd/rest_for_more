@@ -168,11 +168,19 @@ class SessionController extends ChangeNotifier {
     if (_starting) return false;
     _starting = true;
     try {
-      await _session.setEndIn(remainingMillis);
+      // One start time for both the end time and the history entry.
+      final startedAt = DateTime.now();
+      await _session.setEndIn(remainingMillis, from: startedAt);
       await _session.setPausesAllowed(pausesAllowedFor(totalMillis ~/ 60000));
       await _session.setProfileName(profile.name);
       await _session.setProfileId(profile.id);
-      await _blocking.startBlocking(profile);
+      final blocked = await _blocking.startBlocking(profile);
+      // Only now: a session that failed to start isn't saved in the history.
+      await _session.setStartInfo(
+        startedAt: startedAt,
+        plannedMillis: remainingMillis,
+      );
+      await _session.setBlockedApps(blocked);
       await _readSessionState();
       _runTimer();
       await _alerts.scheduleEnd(

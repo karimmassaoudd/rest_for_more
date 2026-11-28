@@ -1,8 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/focus/focus_session_record.dart';
+import 'focus_session_history.dart';
+
 /// Saves the running focus session on the phone, so it survives the app
-/// being closed: end time, profile, break and pauses.
+/// being closed: start and end time, profile, breaks and pauses.
 /// Also keeps the timer settings (last duration, custom presets).
+///
+/// When the session ends, [clear] first saves it in the session history,
+/// then forgets it.
 ///
 /// All times are milliseconds since epoch. Don't rename the keys:
 /// that would lose a session that is running during an update.
@@ -13,6 +20,11 @@ class SessionStore {
   static const _pausesUsedKey = 'sessionPausesUsed';
   static const _pausesAllowedKey = 'sessionPausesAllowed';
   static const _profileIdKey = 'sessionProfileId';
+  static const _startKey = 'sessionStartMillis';
+  static const _plannedKey = 'sessionPlannedMillis';
+  static const _breakMillisKey = 'sessionBreakMillis';
+  static const _utcOffsetKey = 'sessionUtcOffsetMinutes';
+  static const _blockedAppsKey = 'sessionBlockedApps';
   static const _totalMillisKey = 'totalTimeInMillis';
   static const _customPresetsKey = 'customPresets';
 
@@ -42,17 +54,39 @@ class SessionStore {
     await prefs.setString(_profileNameKey, name);
   }
 
-  /// Starts the session clock: it ends [remainingMillis] from now.
-  Future<void> setEndIn(int remainingMillis) async {
+  /// Starts the session clock: it ends [remainingMillis] after [from]
+  /// (default: now).
+  Future<void> setEndIn(int remainingMillis, {DateTime? from}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(
       _endTimeKey,
-      DateTime.now().millisecondsSinceEpoch + remainingMillis,
+      (from ?? DateTime.now()).millisecondsSinceEpoch + remainingMillis,
     );
   }
 
-  /// Forgets the session (the timer settings stay).
+  /// Remembers when and how long the session was planned, for its
+  /// history entry. Called when the session starts.
+  Future<void> setStartInfo({
+    required DateTime startedAt,
+    required int plannedMillis,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_startKey, startedAt.millisecondsSinceEpoch);
+    await prefs.setInt(_plannedKey, plannedMillis);
+    await prefs.setInt(_utcOffsetKey, startedAt.timeZoneOffset.inMinutes);
+    await prefs.setInt(_breakMillisKey, 0);
+  }
+
+  /// The apps that were actually blocked when the session started.
+  Future<void> setBlockedApps(List<String> apps) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_blockedAppsKey, apps);
+  }
+
+  /// Saves the session in the history, then forgets it (the timer settings
+  /// stay). Safe to call twice: the second time there's nothing to save.
   Future<void> clear() async {
+    await _saveToHistory();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_endTimeKey);
     await prefs.remove(_profileNameKey);
@@ -60,6 +94,54 @@ class SessionStore {
     await prefs.remove(_pausesUsedKey);
     await prefs.remove(_pausesAllowedKey);
     await prefs.remove(_profileIdKey);
+    await prefs.remove(_startKey);
+    await prefs.remove(_plannedKey);
+    await prefs.remove(_breakMillisKey);
+    await prefs.remove(_utcOffsetKey);
+    await prefs.remove(_blockedAppsKey);
+  }
+
+  /// Writes the history entry for the session that is ending.
+  /// Does nothing if no session was started. Never throws: a failed
+  /// history entry must not stop the session from ending.
+  Future<void> _saveToHistory() async {
+    try {
+      final prefs = await _fresh();
+      final start = prefs.getInt(_startKey);
+      final end = prefs.getInt(_endTimeKey);
+      if (start == null || end == null) return;
+
+      // Ended while the app was closed: it ended at the planned end,
+      // not now when the app noticed.
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final endedAt = now < end ? now : end;
+
+      // Stopped during a break: only the part of the break that passed.
+      var breakMillis = prefs.getInt(_breakMillisKey) ?? 0;
+      final breakEnd = prefs.getInt(_breakEndKey) ?? 0;
+      if (breakEnd > endedAt) breakMillis -= breakEnd - endedAt;
+      if (breakMillis < 0) breakMillis = 0;
+
+      await const FocusSessionHistory().add(
+        FocusSessionRecord(
+          startedAt: DateTime.fromMillisecondsSinceEpoch(start),
+          endedAt: DateTime.fromMillisecondsSinceEpoch(endedAt),
+          utcOffsetMinutes: prefs.getInt(_utcOffsetKey) ?? 0,
+          profileId: prefs.getString(_profileIdKey) ?? '',
+          profileName: prefs.getString(_profileNameKey) ?? '',
+          plannedMillis: prefs.getInt(_plannedKey) ?? 0,
+          breakMillis: breakMillis,
+          breaksTaken: prefs.getInt(_pausesUsedKey) ?? 0,
+          breaksAllowed: prefs.getInt(_pausesAllowedKey) ?? 0,
+          blockedApps: prefs.getStringList(_blockedAppsKey) ?? const [],
+          endReason: now >= end
+              ? SessionEndReason.timeUp
+              : SessionEndReason.stopped,
+        ),
+      );
+    } catch (error) {
+      debugPrint('Saving the session to history failed: $error');
+    }
   }
 
   /// Focus time left, or null when no session was started.
@@ -104,7 +186,8 @@ class SessionStore {
     await prefs.remove(_breakEndKey);
   }
 
-  /// Starts a break: the session end moves back by the break length.
+  /// Starts a break: the session end moves back by the break length,
+  /// and the break time is added up for the history entry.
   Future<void> startBreak(Duration length) async {
     final prefs = await _fresh();
     final end = prefs.getInt(_endTimeKey);
@@ -113,6 +196,10 @@ class SessionStore {
     await prefs.setInt(_breakEndKey, now + length.inMilliseconds);
     await prefs.setInt(_endTimeKey, end + length.inMilliseconds);
     await prefs.setInt(_pausesUsedKey, (prefs.getInt(_pausesUsedKey) ?? 0) + 1);
+    await prefs.setInt(
+      _breakMillisKey,
+      (prefs.getInt(_breakMillisKey) ?? 0) + length.inMilliseconds,
+    );
   }
 
   // ---------- timer settings (not part of a running session) ----------
