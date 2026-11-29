@@ -104,8 +104,9 @@ class _FocusHistoryDebugScreenState extends State<FocusHistoryDebugScreen> {
     'available ${s.alwaysAvailableApps.length}: '
         '${s.alwaysAvailableApps.join(', ')}',
     'emergency unlocks ${s.emergencyUnlocks}'
-        ' (cancelled ${s.emergencyUnlockCancels})'
-        '  attempts ${s.blockedAttemptsTotal}',
+        ' (cancelled ${s.emergencyUnlockCancels})',
+    'attempts ${s.blockedAttemptsTotal}: '
+        '${s.blockedAttempts.entries.map((e) => '${e.key} ×${e.value}').join(', ')}',
   ].join('\n');
 
   String _two(int n) => n.toString().padLeft(2, '0');

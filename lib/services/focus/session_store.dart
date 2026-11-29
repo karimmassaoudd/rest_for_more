@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,6 +27,7 @@ class SessionStore {
   static const _breakMillisKey = 'sessionBreakMillis';
   static const _utcOffsetKey = 'sessionUtcOffsetMinutes';
   static const _blockedAppsKey = 'sessionBlockedApps';
+  static const _blockedAttemptsKey = 'sessionBlockedAttempts';
   static const _alwaysAvailableAppsKey = 'sessionAlwaysAvailableApps';
   static const _emergencyUnlockKey = 'sessionEmergencyUnlockMillis';
   static const _emergencyCancelsKey = 'sessionEmergencyCancels';
@@ -80,6 +83,7 @@ class SessionStore {
     await prefs.setInt(_breakMillisKey, 0);
     await prefs.remove(_emergencyUnlockKey);
     await prefs.remove(_emergencyCancelsKey);
+    await prefs.remove(_blockedAttemptsKey);
   }
 
   /// The apps that were actually blocked when the session started.
@@ -113,6 +117,7 @@ class SessionStore {
     await prefs.remove(_alwaysAvailableAppsKey);
     await prefs.remove(_emergencyUnlockKey);
     await prefs.remove(_emergencyCancelsKey);
+    await prefs.remove(_blockedAttemptsKey);
   }
 
   /// Writes the history entry for the session that is ending.
@@ -160,10 +165,24 @@ class SessionStore {
               : SessionEndReason.stopped,
           emergencyUnlocks: unlockedAt != null ? 1 : 0,
           emergencyUnlockCancels: prefs.getInt(_emergencyCancelsKey) ?? 0,
+          blockedAttempts: _blockedAttempts(prefs),
         ),
       );
     } catch (error) {
       debugPrint('Saving the session to history failed: $error');
+    }
+  }
+
+  /// Attempts per app, counted by the block screen. Unreadable = none.
+  Map<String, int> _blockedAttempts(SharedPreferences prefs) {
+    final raw = prefs.getString(_blockedAttemptsKey);
+    if (raw == null) return const {};
+    try {
+      return (jsonDecode(raw) as Map<String, dynamic>).map(
+        (app, count) => MapEntry(app, count as int),
+      );
+    } catch (_) {
+      return const {};
     }
   }
 

@@ -25,6 +25,7 @@ FocusSessionRecord _record({
   blockedApps: const ['com.instagram.android', 'com.google.android.youtube'],
   alwaysAvailableApps: const ['com.whatsapp'],
   emergencyUnlockCancels: 1,
+  blockedAttempts: const {'com.instagram.android': 3},
   endReason: endReason,
 );
 
@@ -288,6 +289,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'sessionEmergencyCancels': 3,
         'sessionEmergencyUnlockMillis': 1,
+        'sessionBlockedAttempts': '{"x":1}',
       });
       await SessionStore().setStartInfo(
         startedAt: DateTime.now(),
@@ -296,6 +298,37 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getInt('sessionEmergencyCancels'), isNull);
       expect(prefs.getInt('sessionEmergencyUnlockMillis'), isNull);
+      expect(prefs.getString('sessionBlockedAttempts'), isNull);
+    });
+
+    test('blocked-app attempts are saved per app', () async {
+      final saved = _runningSession(
+        startedAgo: const Duration(minutes: 5),
+        endsIn: const Duration(minutes: 20),
+      );
+      saved['sessionBlockedAttempts'] =
+          '{"com.instagram.android":4,"com.google.android.youtube":2}';
+      SharedPreferences.setMockInitialValues(saved);
+      await SessionStore().clear();
+
+      final record = (await history.loadAll()).single;
+      expect(record.blockedAttempts, {
+        'com.instagram.android': 4,
+        'com.google.android.youtube': 2,
+      });
+      expect(record.blockedAttemptsTotal, 6);
+    });
+
+    test('unreadable attempts count as none', () async {
+      final saved = _runningSession(
+        startedAgo: const Duration(minutes: 5),
+        endsIn: const Duration(minutes: 20),
+      );
+      saved['sessionBlockedAttempts'] = '{broken';
+      SharedPreferences.setMockInitialValues(saved);
+      await SessionStore().clear();
+
+      expect((await history.loadAll()).single.blockedAttempts, isEmpty);
     });
   });
 }
