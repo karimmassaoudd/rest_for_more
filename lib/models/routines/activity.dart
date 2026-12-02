@@ -19,4 +19,14 @@ class Activity {
   /// Text like "15 min".
   String duration;
   IconData icon;
+
+  Map<String, dynamic> convertToJson() {
+    // Convert the Activity object to a JSON-compatible map
+    return {
+      'time': time,
+      'name': name,
+      'duration': duration,
+      'icon': icon.codePoint, // Store the code point of the icon
+    };
+  }
 }
