@@ -1,26 +1,22 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
 import '../../models/routines/activity.dart';
 import '../../models/routines/routine_time.dart';
 import '../../services/routines/save_activities.dart';
-
 import '../../theme/app_palette.dart';
-
 import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/routines/activity_sheet.dart';
 import '../../widgets/routines/activity_tile.dart';
 import '../../widgets/routines/rise_time_card.dart';
 
-/// Name of the bedtime activity; it always follows the chosen bedtime
-/// and is always shown last. Must match default_evening_activities.dart.
-const _sleepActivityName = 'Slapen';
+/// Name of the wake-up activity; it always follows the chosen wake-up time
+/// and is always shown last. Must match default_morning_activities.dart.
+const _riseActivityName = 'Opstaan';
 
 /// Editor for the morning routine (Settings → Edit routines):
 /// set the wake-up time, and add, edit or delete morning activities.
 ///
-/// Bedtime and activity changes are persisted when the user saves.
+/// Wake-up time and activity changes are persisted when the user saves.
 class MorningPage extends StatefulWidget {
   /// Creates the morning routine editor page.
   const MorningPage({
@@ -52,8 +48,8 @@ class _MorningPageState extends State<MorningPage> {
   List<Activity> get _sortedActivities {
     final sorted = [..._activities];
     sorted.sort((a, b) {
-      final aIsSleep = a.name == _sleepActivityName;
-      final bIsSleep = b.name == _sleepActivityName;
+      final aIsSleep = a.name == _riseActivityName;
+      final bIsSleep = b.name == _riseActivityName;
       if (aIsSleep && !bIsSleep) return 1;
       if (!aIsSleep && bIsSleep) return -1;
       return a.time.compareTo(b.time);
@@ -104,7 +100,7 @@ class _MorningPageState extends State<MorningPage> {
   /// Moves the "Slapen" activity to the chosen bedtime. Call inside setState.
   void _updateSleepActivityTime() {
     for (final activity in _activities) {
-      if (activity.name == _sleepActivityName) {
+      if (activity.name == _riseActivityName) {
         activity.time = _riseTime;
         return;
       }

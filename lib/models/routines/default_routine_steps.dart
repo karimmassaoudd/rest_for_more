@@ -1,5 +1,5 @@
 import 'routine_step.dart';
-
+///TODO: Where is this used? If not, delete it. If yes, add a comment explaining what it is for.
 /// The morning routine shown until the user changes it.
 const defaultMorningSteps = [
   RoutineStep(

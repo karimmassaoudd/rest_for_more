@@ -1,13 +1,9 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
 import '../../models/routines/activity.dart';
 import '../../models/routines/routine_time.dart';
 import '../../services/routines/save_activities.dart';
-
 import '../../theme/app_palette.dart';
-
 import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/routines/activity_sheet.dart';
 import '../../widgets/routines/activity_tile.dart';
