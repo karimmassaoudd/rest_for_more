@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-// Small helpers for the times and durations used in routines.
-// Times are stored as "HH:mm" (24-hour), durations as text like "15 min".
+const defaultRoutineRiseTime = '07:00';
+
+// Schedule times use "HH:mm"; step times use 12-hour text; durations use text
+// like "15 min".
 
 /// "21:30" → 21:30. Missing or broken parts become 0.
 TimeOfDay parseTime24h(String value) {
@@ -17,6 +19,31 @@ String formatTime24h(TimeOfDay time) {
   final hour = time.hour.toString().padLeft(2, '0');
   final minute = time.minute.toString().padLeft(2, '0');
   return '$hour:$minute';
+}
+
+/// Parses the 12-hour format used by [RoutineStep], or legacy "HH:mm" values.
+TimeOfDay parseRoutineTime(String value) {
+  final match = RegExp(
+    r'^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$',
+    caseSensitive: false,
+  ).firstMatch(value.trim());
+  if (match == null) return parseTime24h(value);
+
+  var hour = int.parse(match.group(1)!);
+  final minute = int.parse(match.group(2)!);
+  final period = match.group(3)?.toUpperCase();
+  if (period != null) {
+    hour = hour % 12 + (period == 'PM' ? 12 : 0);
+  }
+  return TimeOfDay(hour: hour, minute: minute);
+}
+
+/// Formats a time in the 12-hour format used by [RoutineStep].
+String formatRoutineTime(TimeOfDay time) {
+  final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+  final minute = time.minute.toString().padLeft(2, '0');
+  final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+  return '$hour:$minute $period';
 }
 
 /// Minutes since midnight, for comparing two times.
