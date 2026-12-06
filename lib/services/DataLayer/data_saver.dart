@@ -2,10 +2,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../models/routines/activity.dart';
+import '../../models/routines/routine_step.dart';
 
 const String _fileName = 'LocalSaveFile.json';
 
@@ -34,44 +33,34 @@ Future<Directory> _getStorageDirectory({Directory? directory}) async {
   return getApplicationSupportDirectory();
 }
 
-Future<void> saveActivities(
-  List<Activity> activities, {
+Future<void> saveRoutineSteps(
+  List<RoutineStep> steps, {
   Directory? directory,
 }) async {
-  //save list into json through the file path
-  final List<Map<String, dynamic>> activitiesJson = [];
-  for (var act in activities) {
-    activitiesJson.add(act.convertToJson());
-  }
+  final stepsJson = steps.map((step) => step.toJson()).toList();
 
   final storageDirectory = await _getStorageDirectory(directory: directory);
   final file = File(
     '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
   );
   await file.parent.create(recursive: true);
-  await file.writeAsString(jsonEncode(activitiesJson));
+  await file.writeAsString(jsonEncode(stepsJson));
 }
 
-Future<List<Activity>> loadActivities({Directory? directory}) async {
-  //load list from json through the file path
-  final List<Activity> activities = [];
+Future<List<RoutineStep>> loadRoutineSteps({Directory? directory}) async {
+  final steps = <RoutineStep>[];
   final storageDirectory = await _getStorageDirectory(directory: directory);
   final file = File(
     '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
   );
   if (await file.exists()) {
     final jsonString = await file.readAsString();
-    final List<dynamic> activitiesJson = jsonDecode(jsonString);
-    for (var actJson in activitiesJson) {
-      activities.add(
-        Activity(
-          time: actJson['time'],
-          name: actJson['name'],
-          duration: actJson['duration'],
-          icon: IconData(actJson['icon'] as int, fontFamily: 'MaterialIcons'),
-        ),
-      );
-    }
+    final activitiesJson = jsonDecode(jsonString) as List<dynamic>;
+    steps.addAll(
+      activitiesJson.map(
+        (stepJson) => RoutineStep.fromJson(stepJson as Map<String, dynamic>),
+      ),
+    );
   }
-  return activities;
+  return steps;
 }

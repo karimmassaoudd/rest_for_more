@@ -1,8 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_rest_for_more/models/routines/activity.dart';
+import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
 import 'package:flutter_application_rest_for_more/services/DataLayer/data_saver.dart'
     as data_saver;
 
@@ -18,50 +18,73 @@ void main() {
   });
 
   test(
-    'saveActivities writes activities that loadActivities can restore',
+    'saveRoutineSteps writes steps that loadRoutineSteps can restore',
     () async {
-      final activities = [
-        Activity(
-          time: '21:00',
-          name: 'Read',
+      const steps = [
+        RoutineStep(
+          title: 'Read',
+          time: '9:00 PM',
           duration: '20 min',
-          icon: Icons.menu_book,
+          isCompleted: true,
         ),
-        Activity(
-          time: '21:30',
-          name: 'Prepare for bed',
+        RoutineStep(
+          title: 'Prepare for bed',
+          time: '9:30 PM',
           duration: '10 min',
-          icon: Icons.bedtime,
         ),
       ];
 
-      await data_saver.saveActivities(
-        activities,
-        directory: Directory(
-          '${tempDirectory.path}${Platform.pathSeparator}',
-        ),
+      await data_saver.saveRoutineSteps(
+        steps,
+        directory: Directory('${tempDirectory.path}${Platform.pathSeparator}'),
       );
-      final loadedActivities = await data_saver.loadActivities(
-        directory: Directory(
-          '${tempDirectory.path}${Platform.pathSeparator}',
-        ),
+      final loadedSteps = await data_saver.loadRoutineSteps(
+        directory: Directory('${tempDirectory.path}${Platform.pathSeparator}'),
       );
 
-      expect(loadedActivities, hasLength(2));
+      expect(loadedSteps.map((step) => step.toJson()).toList(), [
+        for (final step in steps) step.toJson(),
+      ]);
+    },
+  );
+
+  test(
+    'loadRoutineSteps returns an empty list when the file does not exist',
+    () async {
       expect(
-        loadedActivities.map((activity) => activity.convertToJson()).toList(),
-        activities.map((activity) => activity.convertToJson()).toList(),
+        await data_saver.loadRoutineSteps(directory: tempDirectory),
+        isEmpty,
       );
     },
   );
 
   test(
-    'loadActivities returns an empty list when the file does not exist',
+    'loadRoutineSteps reads data saved with the old activity name key',
     () async {
-      expect(
-        await data_saver.loadActivities(directory: tempDirectory),
-        isEmpty,
+      final file = File(
+        '${tempDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
       );
+      await file.writeAsString(
+        jsonEncode([
+          {
+            'name': 'Read',
+            'time': '9:00 PM',
+            'duration': '20 min',
+            'icon': 123,
+          },
+        ]),
+      );
+
+      final steps = await data_saver.loadRoutineSteps(directory: tempDirectory);
+
+      expect(steps.map((step) => step.toJson()).toList(), [
+        {
+          'title': 'Read',
+          'time': '9:00 PM',
+          'duration': '20 min',
+          'isCompleted': false,
+        },
+      ]);
     },
   );
 }

@@ -12,7 +12,10 @@ const defaultMorningSteps = [
     time: '7:05 AM',
     duration: '10 min',
   ),
-  RoutineStep(title: 'Sensory Shower', time: '7:15 AM', duration: '15 min'),
+  RoutineStep(
+    title: 'Sensory Shower', 
+    time: '7:15 AM', 
+    duration: '15 min'),
   RoutineStep(
     title: 'Matcha & Intention Journal',
     time: '7:30 AM',
