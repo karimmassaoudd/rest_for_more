@@ -20,6 +20,7 @@ dependencies:
 
   # Storage & localisation
   shared_preferences: ^2.5.6
+  path_provider: ^2.1.6
   intl: any # Version is pinned by flutter_localizations.
 
   # Focus sessions: notifications, alarms and the iOS live activity

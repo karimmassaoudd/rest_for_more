@@ -49,3 +49,4 @@ app.*.map.json
 
 # Clerk keys (per developer / environment)
 clerk.json
+Data/LocalSaveFile.js
