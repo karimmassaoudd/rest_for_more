@@ -1,4 +1,5 @@
 import 'package:app_blocker/app_blocker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,6 +16,8 @@ import '../../widgets/focus/timer_dial.dart';
 import '../../widgets/focus/timer_primary_button.dart';
 import '../../widgets/focus/no_apps_dialog.dart';
 import '../../services/routines/routine_session_controller.dart';
+
+import 'focus_history_debug_screen.dart';
 
 /// Focus timer for one [profile].
 ///
@@ -266,11 +269,19 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
     );
   }
 
-  /// Back arrow, profile name and logo.
-
-  /// Back arrow, profile name and logo.
+  /// Back arrow, profile name and logo. In debug builds, a long press
+  /// opens the saved focus sessions.
   Widget _buildHeader() {
-    return RfmAppBar(title: widget.profile.name);
+    return GestureDetector(
+      onLongPress: kDebugMode ? _openDebugHistory : null,
+      child: RfmAppBar(title: widget.profile.name),
+    );
+  }
+
+  void _openDebugHistory() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const FocusHistoryDebugScreen()));
   }
 
   Widget _buildIntro() {

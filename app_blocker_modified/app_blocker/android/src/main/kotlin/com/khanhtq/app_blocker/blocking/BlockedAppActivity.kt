@@ -50,6 +50,9 @@ class BlockedAppActivity : Activity() {
         const val ACTION_DISMISS = "com.khanhtq.app_blocker.DISMISS_BLOCK_SCREEN"
         const val EXTRA_BLOCKED_PACKAGE = "blocked_package"
 
+        /** Sent to the host app when an emergency unlock ends a focus session. */
+        const val ACTION_EMERGENCY_UNLOCK = "com.khanhtq.app_blocker.EMERGENCY_UNLOCK"
+
         /** `true` while this activity is in the resumed state. */
         @Volatile
         var isVisible: Boolean = false
@@ -92,8 +95,12 @@ class BlockedAppActivity : Activity() {
         screenConfig = config
 
         // "Focus" for a focus session, "Morning routine" for a routine.
-        val focusName = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-            .getString("flutter.sessionProfileName", null)
+        // After an emergency unlock the name stays until the app saves the
+        // session, so only count it while a focus session is really running.
+        val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+        val focusRunning = flutterPrefs.getLong("flutter.sessionEndTimeMillis", 0L) > 0L
+        val focusName =
+            if (focusRunning) flutterPrefs.getString("flutter.sessionProfileName", null) else null
         val routineName = SessionTimes.routineName(this)
         isRoutine = focusName == null && routineName != null
         profileName = focusName ?: routineName ?: ""
@@ -406,7 +413,10 @@ class BlockedAppActivity : Activity() {
                 "Unlock your apps now?",
                 "This ends your ${sessionLabel()} early. Your blocked apps open again right away.",
                 listOf(
-                    buildButton("Stay focused", true) { showBlocked() },
+                    buildButton("Stay focused", true) {
+                        countStayFocused()
+                        showBlocked()
+                    },
                     buildButton("Unlock now", false) { endSessionEarly() },
                 ),
             )
@@ -434,14 +444,17 @@ class BlockedAppActivity : Activity() {
         prefs.setBlockedApps(emptySet())
         prefs.setBlockAll(false)
 
-        getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE).edit()
-            .remove("flutter.sessionEndTimeMillis")
-            .remove("flutter.sessionProfileName")
-            .remove("flutter.sessionProfileId")
-            .remove("flutter.sessionBreakEndMillis")
-            .remove("flutter.sessionPausesUsed")
-            .remove("flutter.sessionPausesAllowed")
-            .apply()
+        // Focus session: only the end time goes, so nothing counts as running.
+        // The rest stays for the app, which saves the session in the history.
+        if (!isRoutine) {
+            getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE).edit()
+                .remove("flutter.sessionEndTimeMillis")
+                .putLong("flutter.sessionEmergencyUnlockMillis", System.currentTimeMillis())
+                .apply()
+            // Lets the app remove its countdown and stop the end alarm,
+            // also while it's closed.
+            sendBroadcast(Intent(ACTION_EMERGENCY_UNLOCK).setPackage(packageName))
+        }
 
         SessionTimes.clearRoutine(this)
 
@@ -451,6 +464,14 @@ class BlockedAppActivity : Activity() {
             )
         }
         showEnded()
+    }
+
+    /** Emergency unlock → Stay focused: counted for the focus session. */
+    private fun countStayFocused() {
+        if (isRoutine) return
+        val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+        val key = "flutter.sessionEmergencyCancels"
+        prefs.edit().putLong(key, prefs.getLong(key, 0L) + 1).apply()
     }
 
     private fun buildImage(resId: Int): ImageView = ImageView(this).apply {

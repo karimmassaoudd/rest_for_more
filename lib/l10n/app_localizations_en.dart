@@ -178,7 +178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLogoutMessage =>
-      'Your focus profiles and routines stay on this phone.';
+      'Your focus profiles, routines and history stay on this phone.';
 
   @override
   String get profileDelete => 'Delete account';
@@ -188,7 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteMessage =>
-      'This permanently removes your account and backed-up data. This can\'t be undone.';
+      'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.';
 
   @override
   String get profileBackup => 'Back up my data';

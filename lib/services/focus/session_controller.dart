@@ -168,11 +168,22 @@ class SessionController extends ChangeNotifier {
     if (_starting) return false;
     _starting = true;
     try {
-      await _session.setEndIn(remainingMillis);
+      // One start time for both the end time and the history entry.
+      final startedAt = DateTime.now();
+      await _session.setEndIn(remainingMillis, from: startedAt);
       await _session.setPausesAllowed(pausesAllowedFor(totalMillis ~/ 60000));
       await _session.setProfileName(profile.name);
       await _session.setProfileId(profile.id);
-      await _blocking.startBlocking(profile);
+      final blocked = await _blocking.startBlocking(profile);
+      // Only now: a session that failed to start isn't saved in the history.
+      await _session.setStartInfo(
+        startedAt: startedAt,
+        plannedMillis: remainingMillis,
+      );
+      await _session.setBlockedApps(blocked);
+      await _session.setAlwaysAvailableApps(
+        await _blocking.alwaysAvailableApps(profile.id),
+      );
       await _readSessionState();
       _runTimer();
       await _alerts.scheduleEnd(
@@ -279,10 +290,17 @@ class SessionController extends ChangeNotifier {
       hasStarted = false;
       remainingMillis = totalMillis;
       _notify();
-      onFinished?.call();
-      _stopSessionSafely();
-      _resetBreakState();
+      _finishTimeUp();
     });
+  }
+
+  /// Shows "Timer finished" only when the time really ran out: after an
+  /// emergency unlock the block screen already removed the end time.
+  Future<void> _finishTimeUp() async {
+    final unlockedEarly = await _session.endAt() == null;
+    if (!unlockedEarly) onFinished?.call();
+    await _stopSessionSafely();
+    _resetBreakState();
   }
 
   Future<void> _stopSessionSafely() async {

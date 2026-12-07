@@ -229,6 +229,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         }, BLOCK_LAUNCH_DELAY_MS)
 
         Log.d(TAG, "checkAndBlock: BLOCK pkg=$packageName")
+        SessionTimes.countBlockedAttempt(this, packageName)
         BlockEventStreamHandler.sendEvent(
             mapOf(
                 "type" to "attemptedAccess",
