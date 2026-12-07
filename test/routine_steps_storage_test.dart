@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
@@ -6,11 +7,28 @@ import 'package:flutter_application_rest_for_more/services/routines/routine_step
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  late Directory tempDirectory;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    tempDirectory = await Directory.systemTemp.createTemp(
+      'routine_steps_storage_test_',
+    );
+  });
+
+  tearDown(() async {
+    await tempDirectory.delete(recursive: true);
+  });
 
   test('morning and evening steps persist independently', () async {
-    const morningStorage = RoutineStepsStorage(period: RoutinePeriod.morning);
-    const eveningStorage = RoutineStepsStorage(period: RoutinePeriod.evening);
+    final morningStorage = RoutineStepsStorage(
+      period: RoutinePeriod.morning,
+      directory: tempDirectory,
+    );
+    final eveningStorage = RoutineStepsStorage(
+      period: RoutinePeriod.evening,
+      directory: tempDirectory,
+    );
     const morningSteps = [
       RoutineStep(
         title: 'Drink water',
@@ -47,18 +65,61 @@ void main() {
         },
       ]),
     });
-    const storage = RoutineStepsStorage(period: RoutinePeriod.evening);
+    final storage = RoutineStepsStorage(
+      period: RoutinePeriod.evening,
+      directory: tempDirectory,
+    );
 
     final restored = await storage.loadRoutineSteps();
 
     expect(restored.single.title, 'Prepare tomorrow');
     expect(restored.single.time, '21:00');
     expect(restored.single.isCompleted, isFalse);
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        'routine_evening_activities_v1',
+      ),
+      isNull,
+    );
+    expect((await storage.loadRoutineSteps()).single.title, 'Prepare tomorrow');
+  });
+
+  test('legacy file data migrates to the evening routine entry', () async {
+    final file = File(
+      '${tempDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+    );
+    await file.writeAsString(
+      jsonEncode([
+        {'name': 'Read', 'time': '9:00 PM', 'duration': '10 min', 'icon': 456},
+      ]),
+    );
+    final eveningStorage = RoutineStepsStorage(
+      period: RoutinePeriod.evening,
+      directory: tempDirectory,
+    );
+    final morningStorage = RoutineStepsStorage(
+      period: RoutinePeriod.morning,
+      directory: tempDirectory,
+    );
+
+    expect((await eveningStorage.loadRoutineSteps()).single.title, 'Read');
+    expect(await morningStorage.loadRoutineSteps(), isNotEmpty);
+
+    await morningStorage.saveRoutineSteps(const []);
+
+    expect(await morningStorage.loadRoutineSteps(), isEmpty);
+    expect((await eveningStorage.loadRoutineSteps()).single.title, 'Read');
   });
 
   test('rise time and bedtime are stored separately', () async {
-    const morningStorage = RoutineStepsStorage(period: RoutinePeriod.morning);
-    const eveningStorage = RoutineStepsStorage(period: RoutinePeriod.evening);
+    final morningStorage = RoutineStepsStorage(
+      period: RoutinePeriod.morning,
+      directory: tempDirectory,
+    );
+    final eveningStorage = RoutineStepsStorage(
+      period: RoutinePeriod.evening,
+      directory: tempDirectory,
+    );
 
     await morningStorage.saveScheduleTime('07:15');
     await eveningStorage.saveScheduleTime('23:00');

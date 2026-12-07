@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
-import '../../models/routines/routine_step.dart';
+import '../../models/routines/routine_step.dart' show RoutinePeriod, RoutineStep;
 
 const String _fileName = 'LocalSaveFile.json';
 
@@ -35,32 +35,45 @@ Future<Directory> _getStorageDirectory({Directory? directory}) async {
 
 Future<void> saveRoutineSteps(
   List<RoutineStep> steps, {
+  required RoutinePeriod period,
   Directory? directory,
 }) async {
-  final stepsJson = steps.map((step) => step.toJson()).toList();
-
   final storageDirectory = await _getStorageDirectory(directory: directory);
   final file = File(
     '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
   );
   await file.parent.create(recursive: true);
-  await file.writeAsString(jsonEncode(stepsJson));
+
+  final routines = await _readRoutines(file);
+  routines[period.name] = steps.map((step) => step.toJson()).toList();
+  await file.writeAsString(jsonEncode(routines));
 }
 
-Future<List<RoutineStep>> loadRoutineSteps({Directory? directory}) async {
-  final steps = <RoutineStep>[];
+Future<List<RoutineStep>?> loadRoutineSteps({
+  required RoutinePeriod period,
+  Directory? directory,
+}) async {
   final storageDirectory = await _getStorageDirectory(directory: directory);
   final file = File(
     '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
   );
-  if (await file.exists()) {
-    final jsonString = await file.readAsString();
-    final activitiesJson = jsonDecode(jsonString) as List<dynamic>;
-    steps.addAll(
-      activitiesJson.map(
+  final routines = await _readRoutines(file);
+  final stepsJson = routines[period.name] as List<dynamic>?;
+  return stepsJson
+      ?.map(
         (stepJson) => RoutineStep.fromJson(stepJson as Map<String, dynamic>),
-      ),
-    );
+      )
+      .toList();
+}
+
+Future<Map<String, dynamic>> _readRoutines(File file) async {
+  if (!await file.exists()) return {};
+
+  final decoded = jsonDecode(await file.readAsString());
+  if (decoded is List<dynamic>) {
+    return {'evening': decoded};
   }
-  return steps;
+  if (decoded is Map<String, dynamic>) return decoded;
+
+  throw const FormatException('Routine save file must contain an object.');
 }

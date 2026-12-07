@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
+import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart'
+    show RoutinePeriod, RoutineStep;
 import 'package:flutter_application_rest_for_more/services/DataLayer/data_saver.dart'
     as data_saver;
 
@@ -36,27 +37,29 @@ void main() {
 
       await data_saver.saveRoutineSteps(
         steps,
+        period: RoutinePeriod.evening,
         directory: Directory('${tempDirectory.path}${Platform.pathSeparator}'),
       );
       final loadedSteps = await data_saver.loadRoutineSteps(
+        period: RoutinePeriod.evening,
         directory: Directory('${tempDirectory.path}${Platform.pathSeparator}'),
       );
 
-      expect(loadedSteps.map((step) => step.toJson()).toList(), [
+      expect(loadedSteps!.map((step) => step.toJson()).toList(), [
         for (final step in steps) step.toJson(),
       ]);
     },
   );
 
-  test(
-    'loadRoutineSteps returns an empty list when the file does not exist',
-    () async {
-      expect(
-        await data_saver.loadRoutineSteps(directory: tempDirectory),
-        isEmpty,
-      );
-    },
-  );
+  test('loadRoutineSteps returns null when the file does not exist', () async {
+    expect(
+      await data_saver.loadRoutineSteps(
+        period: RoutinePeriod.morning,
+        directory: tempDirectory,
+      ),
+      isNull,
+    );
+  });
 
   test(
     'loadRoutineSteps reads data saved with the old activity name key',
@@ -75,9 +78,12 @@ void main() {
         ]),
       );
 
-      final steps = await data_saver.loadRoutineSteps(directory: tempDirectory);
+      final steps = await data_saver.loadRoutineSteps(
+        period: RoutinePeriod.evening,
+        directory: tempDirectory,
+      );
 
-      expect(steps.map((step) => step.toJson()).toList(), [
+      expect(steps!.map((step) => step.toJson()).toList(), [
         {
           'title': 'Read',
           'time': '9:00 PM',
@@ -87,4 +93,39 @@ void main() {
       ]);
     },
   );
+
+  test('saving one period preserves the other period', () async {
+    const morningSteps = [
+      RoutineStep(title: 'Wake up', time: '7:00 AM', duration: '5 min'),
+    ];
+    const eveningSteps = [
+      RoutineStep(title: 'Read', time: '9:00 PM', duration: '10 min'),
+    ];
+
+    await data_saver.saveRoutineSteps(
+      morningSteps,
+      period: RoutinePeriod.morning,
+      directory: tempDirectory,
+    );
+    await data_saver.saveRoutineSteps(
+      eveningSteps,
+      period: RoutinePeriod.evening,
+      directory: tempDirectory,
+    );
+
+    expect(
+      (await data_saver.loadRoutineSteps(
+        period: RoutinePeriod.morning,
+        directory: tempDirectory,
+      ))!.single.title,
+      'Wake up',
+    );
+    expect(
+      (await data_saver.loadRoutineSteps(
+        period: RoutinePeriod.evening,
+        directory: tempDirectory,
+      ))!.single.title,
+      'Read',
+    );
+  });
 }
