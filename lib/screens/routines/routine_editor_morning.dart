@@ -2,62 +2,56 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../models/routines/activity.dart';
+import '../../models/routines/routine_step.dart';
 import '../../models/routines/routine_time.dart';
-import '../../services/routines/save_activities.dart';
-
+import '../../services/routines/routine_steps_storage.dart';
 import '../../theme/app_palette.dart';
-
 import '../../widgets/common/rfm_app_bar.dart';
-import '../../widgets/routines/activity_sheet.dart';
-import '../../widgets/routines/activity_tile.dart';
+import '../../widgets/routines/routine_step_sheet.dart';
+import '../../widgets/routines/routine_step_tile.dart';
 import '../../widgets/routines/rise_time_card.dart';
 
-/// Name of the bedtime activity; it always follows the chosen bedtime
-/// and is always shown last. Must match default_evening_activities.dart.
-const _sleepActivityName = 'Slapen';
-
 /// Editor for the morning routine (Settings → Edit routines):
-/// set the wake-up time, and add, edit or delete morning activities.
+/// set the wake-up time, and add, edit or delete morning routine steps.
 ///
-/// Bedtime and activity changes are persisted when the user saves.
+/// Wake-up time and step changes are persisted when the user saves.
 class MorningPage extends StatefulWidget {
   /// Creates the morning routine editor page.
   const MorningPage({
     super.key,
-    this.activitiesStorage = const SaveActivities(),
+    this.stepsStorage = const RoutineStepsStorage(
+      period: RoutinePeriod.morning,
+    ),
   });
 
   /// Replaceable in tests.
-  final SaveActivities activitiesStorage;
+  final RoutineStepsStorage stepsStorage;
 
   @override
   State<MorningPage> createState() => _MorningPageState();
 }
 
 class _MorningPageState extends State<MorningPage> {
-  late List<Activity> _activities;
-  String _riseTime =
-      defaultRoutineSleepTime; //this time comes from the savefile/database
+  late List<RoutineStep> _steps;
+  late String _riseTime;
+  bool _isLoading = true;
+  String? _loadError;
   bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    _activities = widget.activitiesStorage.getActivities();
+    _steps = widget.stepsStorage.getRoutineSteps();
     unawaited(_loadRoutine());
   }
 
-  /// Bedtime last, everything else by time.
-  List<Activity> get _sortedActivities {
-    final sorted = [..._activities];
-    sorted.sort((a, b) {
-      final aIsSleep = a.name == _sleepActivityName;
-      final bIsSleep = b.name == _sleepActivityName;
-      if (aIsSleep && !bIsSleep) return 1;
-      if (!aIsSleep && bIsSleep) return -1;
-      return a.time.compareTo(b.time);
-    });
+  List<RoutineStep> get _sortedSteps {
+    final sorted = [..._steps];
+    sorted.sort(
+      (a, b) =>
+          minutesOfDay(parseRoutineTime(a.time))
+              .compareTo(minutesOfDay(parseRoutineTime(b.time))),
+    );
     return sorted;
   }
 
@@ -67,22 +61,33 @@ class _MorningPageState extends State<MorningPage> {
 
   Future<void> _loadRoutine() async {
     try {
-      final result = await Future.wait([
-        widget.activitiesStorage.loadRoutineSleepTime(),
-        widget.activitiesStorage.loadActivities(),
-      ]);
+      final riseTime = await widget.stepsStorage.loadScheduleTime();
+      final steps = await widget.stepsStorage.loadRoutineSteps();
       if (!mounted) return;
       setState(() {
-        _riseTime = result[0] as String;
-        _activities = result[1] as List<Activity>;
-        _updateSleepActivityTime();
+        _riseTime = riseTime;
+        _steps = steps;
+        _isLoading = false;
+        _loadError = null;
       });
     } catch (error) {
       if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = error.toString();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('opstaan tijd laden is mislukt: $error')),
+        SnackBar(content: Text('Opstaantijd laden is mislukt: $error')),
       );
     }
+  }
+
+  void _retryLoadRoutine() {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    unawaited(_loadRoutine());
   }
 
   Future<void> _chooseRiseTime() async {
@@ -97,25 +102,14 @@ class _MorningPageState extends State<MorningPage> {
     if (time == null || !mounted) return;
     setState(() {
       _riseTime = formatTime24h(time);
-      _updateSleepActivityTime();
     });
-  }
-
-  /// Moves the "Slapen" activity to the chosen bedtime. Call inside setState.
-  void _updateSleepActivityTime() {
-    for (final activity in _activities) {
-      if (activity.name == _sleepActivityName) {
-        activity.time = _riseTime;
-        return;
-      }
-    }
   }
 
   Future<void> _saveRoutine() async {
     setState(() => _isSaving = true);
     try {
-      await widget.activitiesStorage.saveRoutineSleepTime(_riseTime);
-      await widget.activitiesStorage.saveActivities(_activities);
+      await widget.stepsStorage.saveScheduleTime(_riseTime);
+      await widget.stepsStorage.saveRoutineSteps(_steps);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Routine opgeslagen.')));
@@ -130,32 +124,36 @@ class _MorningPageState extends State<MorningPage> {
   }
 
   // ------------------------------------------------------------------
-  // Activities
+  // Steps
   // ------------------------------------------------------------------
 
-  /// Opens the add/edit sheet; returns the new activity, or null when cancelled.
-  Future<Activity?> _openActivitySheet([Activity? activity]) {
-    return showModalBottomSheet<Activity>(
+  /// Opens the add/edit sheet; returns the step, or null when cancelled.
+  Future<RoutineStep?> _openStepSheet([RoutineStep? step]) {
+    return showModalBottomSheet<RoutineStep>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.palette.background,
-      builder: (_) => ActivitySheet(activity: activity, sleepTime: _riseTime),
+      builder: (_) => RoutineStepSheet(
+        step: step,
+        initialTime: _riseTime,
+        latestTime: _riseTime,
+      ),
     );
   }
 
-  Future<void> _addActivity() async {
-    final activity = await _openActivitySheet();
-    if (activity != null && mounted) {
-      setState(() => _activities.add(activity));
+  Future<void> _addStep() async {
+    final step = await _openStepSheet();
+    if (step != null && mounted) {
+      setState(() => _steps.add(step));
     }
   }
 
-  Future<void> _editActivity(Activity source) async {
-    final updated = await _openActivitySheet(source);
+  Future<void> _editStep(RoutineStep source) async {
+    final updated = await _openStepSheet(source);
     if (updated != null && mounted) {
       setState(() {
-        final index = _activities.indexOf(source);
-        if (index != -1) _activities[index] = updated;
+        final index = _steps.indexOf(source);
+        if (index != -1) _steps[index] = updated;
       });
     }
   }
@@ -166,6 +164,35 @@ class _MorningPageState extends State<MorningPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading || _loadError != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              const RfmAppBar(title: 'Ochtend'),
+              Expanded(
+                child: Center(
+                  child: _loadError == null
+                      ? const CircularProgressIndicator()
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Opstaantijd laden is mislukt.'),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _retryLoadRoutine,
+                              child: const Text('Opnieuw proberen'),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -189,14 +216,13 @@ class _MorningPageState extends State<MorningPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    for (final activity in _sortedActivities)
+                    for (final step in _sortedSteps)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 7),
-                        child: ActivityTile(
-                          activity: activity,
-                          onEdit: () => _editActivity(activity),
-                          onDelete: () =>
-                              setState(() => _activities.remove(activity)),
+                        child: RoutineStepTile(
+                          step: step,
+                          onEdit: () => _editStep(step),
+                          onDelete: () => setState(() => _steps.remove(step)),
                         ),
                       ),
                   ],
@@ -209,7 +235,7 @@ class _MorningPageState extends State<MorningPage> {
                 children: [
                   _OutlinedAction(
                     label: '+  Activiteit toevoegen',
-                    onPressed: _addActivity,
+                    onPressed: _addStep,
                   ),
                   const SizedBox(height: 9),
                   _FilledAction(

@@ -29,6 +29,20 @@ class RoutineStep {
       isCompleted: isCompleted ?? this.isCompleted,
     );
   }
+
+  Map<String, Object> toJson() => {
+    'title': title,
+    'time': time,
+    'duration': duration,
+    'isCompleted': isCompleted,
+  };
+
+  factory RoutineStep.fromJson(Map<String, dynamic> json) => RoutineStep(
+    title: json['title'] as String? ?? json['name'] as String? ?? '',
+    time: json['time'] as String? ?? '',
+    duration: json['duration'] as String? ?? '',
+    isCompleted: json['isCompleted'] as bool? ?? false,
+  );
 }
 
 /// One step of a routine on one day, as saved in the history.

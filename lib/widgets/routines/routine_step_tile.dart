@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../models/routines/activity.dart';
+import '../../models/routines/routine_step.dart';
 import '../../theme/app_palette.dart';
 
-/// One evening activity in the editor: time, icon, name, duration,
-/// and a ⋮ menu with Edit and Delete.
-class ActivityTile extends StatelessWidget {
-  const ActivityTile({
+/// One routine step in the editor: time, title, duration, and its edit menu.
+class RoutineStepTile extends StatelessWidget {
+  const RoutineStepTile({
     super.key,
-    required this.activity,
+    required this.step,
     required this.onEdit,
     required this.onDelete,
   });
 
-  final Activity activity;
+  final RoutineStep step;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -30,9 +29,9 @@ class ActivityTile extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 58,
+            width: 72,
             child: Text(
-              activity.time,
+              step.time,
               style: TextStyle(
                 color: palette.text,
                 fontSize: 13,
@@ -40,15 +39,13 @@ class ActivityTile extends StatelessWidget {
               ),
             ),
           ),
-          Icon(activity.icon, size: 16, color: palette.muted),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  activity.name,
+                  step.title,
                   style: TextStyle(
                     color: palette.text,
                     fontSize: 14,
@@ -57,7 +54,7 @@ class ActivityTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  activity.duration,
+                  step.duration,
                   style: TextStyle(color: palette.muted, fontSize: 11),
                 ),
               ],

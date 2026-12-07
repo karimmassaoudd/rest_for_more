@@ -1,64 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../models/routines/activity.dart';
+import '../../models/routines/routine_step.dart';
 import '../../models/routines/routine_time.dart';
 import '../../theme/app_palette.dart';
 
-/// Bottom sheet to add a new evening activity, or edit [activity].
+/// Bottom sheet to add a routine step or edit [step].
 ///
-/// Closes with the new [Activity], or nothing when dismissed.
-/// The activity has to start at or before [sleepTime].
-class ActivitySheet extends StatefulWidget {
-  const ActivitySheet({super.key, this.activity, required this.sleepTime});
+/// Closes with the new [RoutineStep], or nothing when dismissed.
+class RoutineStepSheet extends StatefulWidget {
+  const RoutineStepSheet({
+    super.key,
+    this.step,
+    required this.initialTime,
+    this.latestTime,
+  });
 
-  /// Null when adding a new activity.
-  final Activity? activity;
+  /// Null when adding a new step.
+  final RoutineStep? step;
 
-  /// "HH:mm".
-  final String sleepTime;
+  /// "HH:mm", used for new steps or when an existing step has no saved time.
+  final String initialTime;
+
+  /// "HH:mm"; if supplied, a step must start no later than this time.
+  final String? latestTime;
 
   @override
-  State<ActivitySheet> createState() => _ActivitySheetState();
+  State<RoutineStepSheet> createState() => _RoutineStepSheetState();
 }
 
-class _ActivitySheetState extends State<ActivitySheet> {
-  static const _availableIcons = [
-    Icons.self_improvement_outlined,
-    Icons.menu_book_outlined,
-    Icons.cleaning_services_outlined,
-    Icons.shower_outlined,
-    Icons.music_note_outlined,
-    Icons.phone_disabled_outlined,
-    Icons.directions_run_outlined,
-    Icons.edit_outlined,
-  ];
-
-  late final TextEditingController _nameController;
+class _RoutineStepSheetState extends State<RoutineStepSheet> {
+  late final TextEditingController _titleController;
   late final TextEditingController _durationController;
   late TimeOfDay _selectedTime;
-  late IconData _selectedIcon;
 
-  bool get _isEditing => widget.activity != null;
+  bool get _isEditing => widget.step != null;
 
   @override
   void initState() {
     super.initState();
-    final activity = widget.activity;
-    _nameController = TextEditingController(text: activity?.name ?? '');
-    // "15 min" → "15"; new activities start at 10 minutes.
+    final step = widget.step;
+    _titleController = TextEditingController(text: step?.title ?? '');
+    // "15 min" → "15"; new steps start at 10 minutes.
     _durationController = TextEditingController(
-      text: activity == null ? '10' : activity.duration.split(' ').first,
+      text: step == null ? '10' : step.duration.split(' ').first,
     );
-    _selectedTime = activity == null
-        ? const TimeOfDay(hour: 21, minute: 30)
-        : parseTime24h(activity.time);
-    _selectedIcon = activity?.icon ?? Icons.self_improvement_outlined;
+    final savedTime = step?.time.trim();
+    _selectedTime = savedTime == null || savedTime.isEmpty
+        ? parseTime24h(widget.initialTime)
+        : parseRoutineTime(savedTime);
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _titleController.dispose();
     _durationController.dispose();
     super.dispose();
   }
@@ -75,30 +70,29 @@ class _ActivitySheetState extends State<ActivitySheet> {
     if (time != null) setState(() => _selectedTime = time);
   }
 
-  /// Checks the input and closes the sheet with the activity.
+  /// Checks the input and closes the sheet with the edited routine step.
   void _submit() {
-    final name = _nameController.text.trim();
+    final title = _titleController.text.trim();
     final minutes = int.tryParse(_durationController.text.trim());
 
-    if (name.isEmpty || minutes == null || minutes <= 0) {
+    if (title.isEmpty || minutes == null || minutes <= 0) {
       _showError('Vul een naam en geldig aantal minuten in.');
       return;
     }
-    if (minutesOfDay(_selectedTime) >
-        minutesOfDay(parseTime24h(widget.sleepTime))) {
-      _showError(
-        'De activiteit moet om ${widget.sleepTime} of eerder eindigen.',
-      );
+    final latestTime = widget.latestTime;
+    if (latestTime != null &&
+        minutesOfDay(_selectedTime) > minutesOfDay(parseTime24h(latestTime))) {
+      _showError('De activiteit moet om $latestTime of eerder beginnen.');
       return;
     }
 
     Navigator.pop(
       context,
-      Activity(
-        time: formatTime24h(_selectedTime),
-        name: name,
+      RoutineStep(
+        time: formatRoutineTime(_selectedTime),
+        title: title,
         duration: '$minutes min',
-        icon: _selectedIcon,
+        isCompleted: widget.step?.isCompleted ?? false,
       ),
     );
   }
@@ -145,7 +139,7 @@ class _ActivitySheetState extends State<ActivitySheet> {
             ),
             const SizedBox(height: 18),
             TextField(
-              controller: _nameController,
+              controller: _titleController,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
@@ -178,38 +172,6 @@ class _ActivitySheetState extends State<ActivitySheet> {
                     ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Icoon',
-              style: TextStyle(
-                color: palette.text,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final icon in _availableIcons)
-                  IconButton(
-                    onPressed: () => setState(() => _selectedIcon = icon),
-                    icon: Icon(icon),
-                    color: icon == _selectedIcon
-                        ? palette.onAccent
-                        : palette.accent,
-                    style: IconButton.styleFrom(
-                      backgroundColor: icon == _selectedIcon
-                          ? palette.accent
-                          : palette.surface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                    ),
-                  ),
               ],
             ),
             const SizedBox(height: 18),

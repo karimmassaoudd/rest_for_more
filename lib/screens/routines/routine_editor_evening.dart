@@ -2,62 +2,56 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../models/routines/activity.dart';
+import '../../models/routines/routine_step.dart';
 import '../../models/routines/routine_time.dart';
-import '../../services/routines/save_activities.dart';
-
+import '../../services/routines/routine_steps_storage.dart';
 import '../../theme/app_palette.dart';
-
 import '../../widgets/common/rfm_app_bar.dart';
-import '../../widgets/routines/activity_sheet.dart';
-import '../../widgets/routines/activity_tile.dart';
+import '../../widgets/routines/routine_step_sheet.dart';
+import '../../widgets/routines/routine_step_tile.dart';
 import '../../widgets/routines/sleep_time_card.dart';
 
-/// Name of the bedtime activity; it always follows the chosen bedtime
-/// and is always shown last. Must match default_evening_activities.dart.
-const _sleepActivityName = 'Slapen';
-
 /// Editor for the evening routine (Settings → Edit routines):
-/// set the bedtime, and add, edit or delete evening activities.
+/// set the bedtime, and add, edit or delete evening routine steps.
 ///
-/// Bedtime and activity changes are persisted when the user saves.
+/// Bedtime and step changes are persisted when the user saves.
 class EveningPage extends StatefulWidget {
   /// Creates the evening routine editor page.
   const EveningPage({
     super.key,
-    this.activitiesStorage = const SaveActivities(),
+    this.stepsStorage = const RoutineStepsStorage(
+      period: RoutinePeriod.evening,
+    ),
   });
 
   /// Replaceable in tests.
-  final SaveActivities activitiesStorage;
+  final RoutineStepsStorage stepsStorage;
 
   @override
   State<EveningPage> createState() => _EveningPageState();
 }
 
 class _EveningPageState extends State<EveningPage> {
-  late List<Activity> _activities;
-  String _sleepTime =
-      defaultRoutineSleepTime; //this time comes from the savefile/database
+  late List<RoutineStep> _steps;
+  late String _sleepTime;
+  bool _isLoading = true;
+  String? _loadError;
   bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    _activities = widget.activitiesStorage.getActivities();
+    _steps = widget.stepsStorage.getRoutineSteps();
     unawaited(_loadRoutine());
   }
 
-  /// Bedtime last, everything else by time.
-  List<Activity> get _sortedActivities {
-    final sorted = [..._activities];
-    sorted.sort((a, b) {
-      final aIsSleep = a.name == _sleepActivityName;
-      final bIsSleep = b.name == _sleepActivityName;
-      if (aIsSleep && !bIsSleep) return 1;
-      if (!aIsSleep && bIsSleep) return -1;
-      return a.time.compareTo(b.time);
-    });
+  List<RoutineStep> get _sortedSteps {
+    final sorted = [..._steps];
+    sorted.sort(
+      (a, b) =>
+          minutesOfDay(parseRoutineTime(a.time))
+              .compareTo(minutesOfDay(parseRoutineTime(b.time))),
+    );
     return sorted;
   }
 
@@ -67,22 +61,33 @@ class _EveningPageState extends State<EveningPage> {
 
   Future<void> _loadRoutine() async {
     try {
-      final result = await Future.wait([
-        widget.activitiesStorage.loadRoutineSleepTime(),
-        widget.activitiesStorage.loadActivities(),
-      ]);
+      final sleepTime = await widget.stepsStorage.loadScheduleTime();
+      final steps = await widget.stepsStorage.loadRoutineSteps();
       if (!mounted) return;
       setState(() {
-        _sleepTime = result[0] as String;
-        _activities = result[1] as List<Activity>;
-        _updateSleepActivityTime();
+        _sleepTime = sleepTime;
+        _steps = steps;
+        _isLoading = false;
+        _loadError = null;
       });
     } catch (error) {
       if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = error.toString();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Bedtijd laden is mislukt: $error')),
       );
     }
+  }
+
+  void _retryLoadRoutine() {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    unawaited(_loadRoutine());
   }
 
   Future<void> _chooseSleepTime() async {
@@ -97,25 +102,14 @@ class _EveningPageState extends State<EveningPage> {
     if (time == null || !mounted) return;
     setState(() {
       _sleepTime = formatTime24h(time);
-      _updateSleepActivityTime();
     });
-  }
-
-  /// Moves the "Slapen" activity to the chosen bedtime. Call inside setState.
-  void _updateSleepActivityTime() {
-    for (final activity in _activities) {
-      if (activity.name == _sleepActivityName) {
-        activity.time = _sleepTime;
-        return;
-      }
-    }
   }
 
   Future<void> _saveRoutine() async {
     setState(() => _isSaving = true);
     try {
-      await widget.activitiesStorage.saveRoutineSleepTime(_sleepTime);
-      await widget.activitiesStorage.saveActivities(_activities);
+      await widget.stepsStorage.saveScheduleTime(_sleepTime);
+      await widget.stepsStorage.saveRoutineSteps(_steps);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Routine opgeslagen.')));
@@ -130,32 +124,36 @@ class _EveningPageState extends State<EveningPage> {
   }
 
   // ------------------------------------------------------------------
-  // Activities
+  // Steps
   // ------------------------------------------------------------------
 
-  /// Opens the add/edit sheet; returns the new activity, or null when cancelled.
-  Future<Activity?> _openActivitySheet([Activity? activity]) {
-    return showModalBottomSheet<Activity>(
+  /// Opens the add/edit sheet; returns the step, or null when cancelled.
+  Future<RoutineStep?> _openStepSheet([RoutineStep? step]) {
+    return showModalBottomSheet<RoutineStep>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.palette.background,
-      builder: (_) => ActivitySheet(activity: activity, sleepTime: _sleepTime),
+      builder: (_) => RoutineStepSheet(
+        step: step,
+        initialTime: _sleepTime,
+        latestTime: _sleepTime,
+      ),
     );
   }
 
-  Future<void> _addActivity() async {
-    final activity = await _openActivitySheet();
-    if (activity != null && mounted) {
-      setState(() => _activities.add(activity));
+  Future<void> _addStep() async {
+    final step = await _openStepSheet();
+    if (step != null && mounted) {
+      setState(() => _steps.add(step));
     }
   }
 
-  Future<void> _editActivity(Activity source) async {
-    final updated = await _openActivitySheet(source);
+  Future<void> _editStep(RoutineStep source) async {
+    final updated = await _openStepSheet(source);
     if (updated != null && mounted) {
       setState(() {
-        final index = _activities.indexOf(source);
-        if (index != -1) _activities[index] = updated;
+        final index = _steps.indexOf(source);
+        if (index != -1) _steps[index] = updated;
       });
     }
   }
@@ -166,6 +164,35 @@ class _EveningPageState extends State<EveningPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading || _loadError != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              const RfmAppBar(title: 'Avond'),
+              Expanded(
+                child: Center(
+                  child: _loadError == null
+                      ? const CircularProgressIndicator()
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Bedtijd laden is mislukt.'),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _retryLoadRoutine,
+                              child: const Text('Opnieuw proberen'),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -192,14 +219,13 @@ class _EveningPageState extends State<EveningPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    for (final activity in _sortedActivities)
+                    for (final step in _sortedSteps)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 7),
-                        child: ActivityTile(
-                          activity: activity,
-                          onEdit: () => _editActivity(activity),
-                          onDelete: () =>
-                              setState(() => _activities.remove(activity)),
+                        child: RoutineStepTile(
+                          step: step,
+                          onEdit: () => _editStep(step),
+                          onDelete: () => setState(() => _steps.remove(step)),
                         ),
                       ),
                   ],
@@ -212,7 +238,7 @@ class _EveningPageState extends State<EveningPage> {
                 children: [
                   _OutlinedAction(
                     label: '+  Activiteit toevoegen',
-                    onPressed: _addActivity,
+                    onPressed: _addStep,
                   ),
                   const SizedBox(height: 9),
                   _FilledAction(
