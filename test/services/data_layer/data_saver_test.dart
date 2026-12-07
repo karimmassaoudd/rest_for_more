@@ -128,4 +128,51 @@ void main() {
       'Read',
     );
   });
+
+  test(
+    'schedule time entries save separately and preserve routine steps',
+    () async {
+      const steps = [
+        RoutineStep(title: 'Wake up', time: '7:00 AM', duration: '5 min'),
+      ];
+      await data_saver.saveRoutineSteps(
+        steps,
+        period: RoutinePeriod.morning,
+        directory: tempDirectory,
+      );
+
+      await data_saver.saveScheduleTime(
+        '06:45',
+        period: RoutinePeriod.morning,
+        directory: tempDirectory,
+      );
+      await data_saver.saveScheduleTime(
+        '22:15',
+        period: RoutinePeriod.evening,
+        directory: tempDirectory,
+      );
+
+      expect(
+        await data_saver.loadScheduleTime(
+          period: RoutinePeriod.morning,
+          directory: tempDirectory,
+        ),
+        '06:45',
+      );
+      expect(
+        await data_saver.loadScheduleTime(
+          period: RoutinePeriod.evening,
+          directory: tempDirectory,
+        ),
+        '22:15',
+      );
+      expect(
+        (await data_saver.loadRoutineSteps(
+          period: RoutinePeriod.morning,
+          directory: tempDirectory,
+        ))!.single.title,
+        'Wake up',
+      );
+    },
+  );
 }

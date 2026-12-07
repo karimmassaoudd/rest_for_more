@@ -4,9 +4,15 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
-import '../../models/routines/routine_step.dart' show RoutinePeriod, RoutineStep;
+import '../../models/routines/routine_step.dart'
+    show RoutinePeriod, RoutineStep;
 
 const String _fileName = 'LocalSaveFile.json';
+
+String _scheduleTimeKey(RoutinePeriod period) => switch (period) {
+  RoutinePeriod.morning => 'riseTime',
+  RoutinePeriod.evening => 'sleepTime',
+};
 
 Future<Directory> _getStorageDirectory({Directory? directory}) async {
   if (directory != null) return directory;
@@ -44,9 +50,9 @@ Future<void> saveRoutineSteps(
   );
   await file.parent.create(recursive: true);
 
-  final routines = await _readRoutines(file);
-  routines[period.name] = steps.map((step) => step.toJson()).toList();
-  await file.writeAsString(jsonEncode(routines));
+  final saveData = await _readSaveData(file);
+  saveData[period.name] = steps.map((step) => step.toJson()).toList();
+  await file.writeAsString(jsonEncode(saveData));
 }
 
 Future<List<RoutineStep>?> loadRoutineSteps({
@@ -57,8 +63,8 @@ Future<List<RoutineStep>?> loadRoutineSteps({
   final file = File(
     '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
   );
-  final routines = await _readRoutines(file);
-  final stepsJson = routines[period.name] as List<dynamic>?;
+  final saveData = await _readSaveData(file);
+  final stepsJson = saveData[period.name] as List<dynamic>?;
   return stepsJson
       ?.map(
         (stepJson) => RoutineStep.fromJson(stepJson as Map<String, dynamic>),
@@ -66,7 +72,35 @@ Future<List<RoutineStep>?> loadRoutineSteps({
       .toList();
 }
 
-Future<Map<String, dynamic>> _readRoutines(File file) async {
+Future<String?> loadScheduleTime({
+  required RoutinePeriod period,
+  Directory? directory,
+}) async {
+  final storageDirectory = await _getStorageDirectory(directory: directory);
+  final file = File(
+    '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
+  );
+  final saveData = await _readSaveData(file);
+  return saveData[_scheduleTimeKey(period)] as String?;
+}
+
+Future<void> saveScheduleTime(
+  String time, {
+  required RoutinePeriod period,
+  Directory? directory,
+}) async {
+  final storageDirectory = await _getStorageDirectory(directory: directory);
+  final file = File(
+    '${storageDirectory.path}${Platform.pathSeparator}$_fileName',
+  );
+  await file.parent.create(recursive: true);
+
+  final saveData = await _readSaveData(file);
+  saveData[_scheduleTimeKey(period)] = time;
+  await file.writeAsString(jsonEncode(saveData));
+}
+
+Future<Map<String, dynamic>> _readSaveData(File file) async {
   if (!await file.exists()) return {};
 
   final decoded = jsonDecode(await file.readAsString());

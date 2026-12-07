@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 const defaultRoutineRiseTime = '07:00';
+const defaultRoutineSleepTime = '22:30';
 
 // Schedule times use "HH:mm"; step times use 12-hour text; durations use text
 // like "15 min".

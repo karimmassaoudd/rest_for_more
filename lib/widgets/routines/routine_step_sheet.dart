@@ -19,7 +19,7 @@ class RoutineStepSheet extends StatefulWidget {
   /// Null when adding a new step.
   final RoutineStep? step;
 
-  /// "HH:mm", used when adding a new step.
+  /// "HH:mm", used for new steps or when an existing step has no saved time.
   final String initialTime;
 
   /// "HH:mm"; if supplied, a step must start no later than this time.
@@ -45,9 +45,10 @@ class _RoutineStepSheetState extends State<RoutineStepSheet> {
     _durationController = TextEditingController(
       text: step == null ? '10' : step.duration.split(' ').first,
     );
-    _selectedTime = step == null
+    final savedTime = step?.time.trim();
+    _selectedTime = savedTime == null || savedTime.isEmpty
         ? parseTime24h(widget.initialTime)
-        : parseRoutineTime(step.time);
+        : parseRoutineTime(savedTime);
   }
 
   @override

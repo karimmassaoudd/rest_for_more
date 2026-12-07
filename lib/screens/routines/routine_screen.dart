@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/routines/default_routine_steps.dart';
 import '../../models/routines/routine_step.dart';
 import '../../services/routines/routine_progress_storage.dart';
 import '../../services/routines/routine_session_controller.dart';
+import '../../services/routines/routine_steps_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../widgets/common/rfm_app_bar.dart';
@@ -30,6 +30,12 @@ class RoutineScreen extends StatefulWidget {
     required this.period,
     this.openActiveStep = false,
     this.progressStorage = const RoutineProgressStorage(),
+    this.morningStepsStorage = const RoutineStepsStorage(
+      period: RoutinePeriod.morning,
+    ),
+    this.eveningStepsStorage = const RoutineStepsStorage(
+      period: RoutinePeriod.evening,
+    ),
   });
 
   final RoutinePeriod period;
@@ -39,15 +45,16 @@ class RoutineScreen extends StatefulWidget {
 
   /// Replaceable in tests.
   final RoutineProgressStorage progressStorage;
+  final RoutineStepsStorage morningStepsStorage;
+  final RoutineStepsStorage eveningStepsStorage;
 
   @override
   State<RoutineScreen> createState() => _RoutineScreenState();
 }
 
 class _RoutineScreenState extends State<RoutineScreen> {
-  // Both periods are loaded because saveToday() writes both into history.
-  List<RoutineStep> _morningSteps = defaultMorningSteps;
-  List<RoutineStep> _eveningSteps = defaultEveningSteps;
+  List<RoutineStep> _morningSteps = [];
+  List<RoutineStep> _eveningSteps = [];
 
   bool get _isMorning => widget.period == RoutinePeriod.morning;
   List<RoutineStep> get _steps => _isMorning ? _morningSteps : _eveningSteps;
@@ -69,7 +76,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadProgress().then((_) => _maybeOpenActiveStep()));
+    unawaited(_loadRoutineData().then((_) => _maybeOpenActiveStep()));
   }
 
   /// From the notification: open the step whose timer is running.
@@ -86,7 +93,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
   /// Loads today's ticks. When a new routine day has started (from 04:00)
   /// the ticks start empty; the previous day is already in the history.
   /// Never while a routine is running, so nothing clears mid-routine.
-  Future<void> _loadProgress() async {
+  Future<void> _loadRoutineData() async {
     try {
       final storage = widget.progressStorage;
       final today = storage.progressDay(DateTime.now());
@@ -94,21 +101,26 @@ class _RoutineScreenState extends State<RoutineScreen> {
           !RoutineSessionController.instance.isActive) {
         await storage.clearTicks();
       }
+      final morningSteps = await widget.morningStepsStorage.loadRoutineSteps();
+      final eveningSteps = await widget.eveningStepsStorage.loadRoutineSteps();
       final results = await Future.wait([
         storage.loadCompletedTasks(RoutinePeriod.morning),
         storage.loadCompletedTasks(RoutinePeriod.evening),
       ]);
       if (!mounted) return;
       setState(() {
-        _morningSteps = _applySavedProgress(_morningSteps, results[0]);
-        _eveningSteps = _applySavedProgress(_eveningSteps, results[1]);
+        _morningSteps = _applySavedProgress(morningSteps, results[0]);
+        _eveningSteps = _applySavedProgress(eveningSteps, results[1]);
       });
       RoutineSessionController.instance.reportStepsLeft(
         widget.period,
         _remaining,
       );
-    } catch (_) {
-      // Keep the in-memory defaults if local storage is unavailable.
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not load routine steps: $error')),
+      );
     }
   }
 
@@ -280,19 +292,34 @@ class _RoutineScreenState extends State<RoutineScreen> {
                         const SizedBox(height: 14),
                         StepsHeading(remaining: _remaining, palette: palette),
                         const SizedBox(height: 12),
-                        for (var index = 0; index < _steps.length; index++)
-                          RoutineItemCard(
-                            step: _steps[index],
-                            index: index,
-                            isActive: index == activeIndex,
-                            period: widget.period,
-                            palette: palette,
-                            onOpen: () => _openStep(index),
-                            onToggle: () => _toggleStep(index),
-                          ),
+                        if (_steps.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: Center(
+                              child: Text(
+                                'No routine steps yet. Add steps in the routine editor to get started.',
+                                textAlign: TextAlign.center,
+                                style: AppFonts.cormorant(
+                                  size: 16,
+                                  color: palette.muted,
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          for (var index = 0; index < _steps.length; index++)
+                            RoutineItemCard(
+                              step: _steps[index],
+                              index: index,
+                              isActive: index == activeIndex,
+                              period: widget.period,
+                              palette: palette,
+                              onOpen: () => _openStep(index),
+                              onToggle: () => _toggleStep(index),
+                            ),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 260),
-                          child: _remaining == 0
+                          child: _steps.isNotEmpty && _remaining == 0
                               ? CompletionBanner(
                                   key: ValueKey(
                                     'complete-${widget.period.name}',

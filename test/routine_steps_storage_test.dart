@@ -103,7 +103,7 @@ void main() {
     );
 
     expect((await eveningStorage.loadRoutineSteps()).single.title, 'Read');
-    expect(await morningStorage.loadRoutineSteps(), isNotEmpty);
+    expect(await morningStorage.loadRoutineSteps(), isEmpty);
 
     await morningStorage.saveRoutineSteps(const []);
 
@@ -126,5 +126,48 @@ void main() {
 
     expect(await morningStorage.loadScheduleTime(), '07:15');
     expect(await eveningStorage.loadScheduleTime(), '23:00');
+
+    final saveData = jsonDecode(
+      await File(
+        '${tempDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+      ).readAsString(),
+    ) as Map<String, dynamic>;
+    expect(saveData['riseTime'], '07:15');
+    expect(saveData['sleepTime'], '23:00');
+    expect(saveData.containsKey('morning'), isFalse);
+    expect(saveData.containsKey('evening'), isFalse);
   });
+
+  test(
+    'schedule times migrate from SharedPreferences to the save file',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'routine_rise_time_v1': '06:45',
+        'routine_sleep_time': '22:15',
+      });
+      final morningStorage = RoutineStepsStorage(
+        period: RoutinePeriod.morning,
+        directory: tempDirectory,
+      );
+      final eveningStorage = RoutineStepsStorage(
+        period: RoutinePeriod.evening,
+        directory: tempDirectory,
+      );
+
+      expect(await morningStorage.loadScheduleTime(), '06:45');
+      expect(await eveningStorage.loadScheduleTime(), '22:15');
+
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getString('routine_rise_time_v1'), isNull);
+      expect(preferences.getString('routine_sleep_time'), isNull);
+
+      final saveData = jsonDecode(
+        await File(
+          '${tempDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+        ).readAsString(),
+      ) as Map<String, dynamic>;
+      expect(saveData['riseTime'], '06:45');
+      expect(saveData['sleepTime'], '22:15');
+    },
+  );
 }

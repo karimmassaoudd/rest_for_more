@@ -4,14 +4,8 @@ import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/routines/routine_step.dart';
-import '../../models/routines/default_evening_activities.dart'
-    show defaultRoutineSleepTime;
-import '../../models/routines/default_routine_steps.dart';
 import '../../models/routines/routine_time.dart';
 import '../DataLayer/data_manager.dart' as data_manager;
-
-export '../../models/routines/default_evening_activities.dart'
-    show defaultRoutineSleepTime;
 
 /// Persists one routine's steps and its rise or sleep time.
 class RoutineStepsStorage {
@@ -40,21 +34,31 @@ class RoutineStepsStorage {
     RoutinePeriod.evening => defaultRoutineSleepTime,
   };
 
-  List<RoutineStep> getRoutineSteps() => List.of(switch (period) {
-    RoutinePeriod.morning => defaultMorningSteps,
-    RoutinePeriod.evening => defaultEveningSteps,
-  });
+  List<RoutineStep> getRoutineSteps() => [];
 
   /// The saved rise / sleep time ("HH:mm"), or its default.
   Future<String> loadScheduleTime() async {
+    final savedTime = await data_manager.loadScheduleTime(
+      period,
+      directory: directory,
+    );
+    if (savedTime != null) return savedTime;
+
     final preferences = await SharedPreferences.getInstance();
-    return preferences.getString(_timeKey) ?? _defaultTime;
+    final legacyTime = preferences.getString(_timeKey);
+    if (legacyTime == null) return _defaultTime;
+
+    await data_manager.saveScheduleTime(
+      legacyTime,
+      period,
+      directory: directory,
+    );
+    await preferences.remove(_timeKey);
+    return legacyTime;
   }
 
-  Future<void> saveScheduleTime(String time) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(_timeKey, time);
-  }
+  Future<void> saveScheduleTime(String time) =>
+      data_manager.saveScheduleTime(time, period, directory: directory);
 
   /// Loads saved steps, or the starter routine when no steps were saved.
   Future<List<RoutineStep>> loadRoutineSteps() async {

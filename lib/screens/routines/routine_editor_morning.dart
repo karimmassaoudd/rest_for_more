@@ -33,7 +33,9 @@ class MorningPage extends StatefulWidget {
 
 class _MorningPageState extends State<MorningPage> {
   late List<RoutineStep> _steps;
-  String _riseTime = defaultRoutineRiseTime;
+  late String _riseTime;
+  bool _isLoading = true;
+  String? _loadError;
   bool _isSaving = false;
 
   @override
@@ -65,13 +67,27 @@ class _MorningPageState extends State<MorningPage> {
       setState(() {
         _riseTime = riseTime;
         _steps = steps;
+        _isLoading = false;
+        _loadError = null;
       });
     } catch (error) {
       if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = error.toString();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('opstaan tijd laden is mislukt: $error')),
+        SnackBar(content: Text('Opstaantijd laden is mislukt: $error')),
       );
     }
+  }
+
+  void _retryLoadRoutine() {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    unawaited(_loadRoutine());
   }
 
   Future<void> _chooseRiseTime() async {
@@ -117,7 +133,11 @@ class _MorningPageState extends State<MorningPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: context.palette.background,
-      builder: (_) => RoutineStepSheet(step: step, initialTime: _riseTime),
+      builder: (_) => RoutineStepSheet(
+        step: step,
+        initialTime: _riseTime,
+        latestTime: _riseTime,
+      ),
     );
   }
 
@@ -144,6 +164,35 @@ class _MorningPageState extends State<MorningPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading || _loadError != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              const RfmAppBar(title: 'Ochtend'),
+              Expanded(
+                child: Center(
+                  child: _loadError == null
+                      ? const CircularProgressIndicator()
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Opstaantijd laden is mislukt.'),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _retryLoadRoutine,
+                              child: const Text('Opnieuw proberen'),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(

@@ -33,8 +33,9 @@ class EveningPage extends StatefulWidget {
 
 class _EveningPageState extends State<EveningPage> {
   late List<RoutineStep> _steps;
-  String _sleepTime =
-      defaultRoutineSleepTime; //this time comes from the savefile/database
+  late String _sleepTime;
+  bool _isLoading = true;
+  String? _loadError;
   bool _isSaving = false;
 
   @override
@@ -66,13 +67,27 @@ class _EveningPageState extends State<EveningPage> {
       setState(() {
         _sleepTime = sleepTime;
         _steps = steps;
+        _isLoading = false;
+        _loadError = null;
       });
     } catch (error) {
       if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = error.toString();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Bedtijd laden is mislukt: $error')),
       );
     }
+  }
+
+  void _retryLoadRoutine() {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    unawaited(_loadRoutine());
   }
 
   Future<void> _chooseSleepTime() async {
@@ -120,7 +135,7 @@ class _EveningPageState extends State<EveningPage> {
       backgroundColor: context.palette.background,
       builder: (_) => RoutineStepSheet(
         step: step,
-        initialTime: '21:30',
+        initialTime: _sleepTime,
         latestTime: _sleepTime,
       ),
     );
@@ -149,6 +164,35 @@ class _EveningPageState extends State<EveningPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading || _loadError != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              const RfmAppBar(title: 'Avond'),
+              Expanded(
+                child: Center(
+                  child: _loadError == null
+                      ? const CircularProgressIndicator()
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Bedtijd laden is mislukt.'),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _retryLoadRoutine,
+                              child: const Text('Opnieuw proberen'),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
