@@ -21,8 +21,7 @@ import 'screens/onboarding/tutorial_screen.dart';
 import 'screens/onboarding/welcome_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/progress/routine_history_screen.dart';
-import 'screens/routines/routine_editor_evening.dart';
-import 'screens/routines/routine_editor_morning.dart';
+import 'screens/routines/routine_editor_screen.dart';
 import 'screens/routines/routine_screen.dart';
 import 'screens/settings/placeholder_screen.dart';
 import 'screens/settings/routine_settings_screen.dart';
@@ -177,11 +176,13 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/settings/routines/morning',
-      builder: (context, state) => const MorningPage(),
+      builder: (context, state) =>
+          const RoutineEditorScreen(period: RoutinePeriod.morning),
     ),
     GoRoute(
       path: '/settings/routines/evening',
-      builder: (context, state) => const EveningPage(),
+      builder: (context, state) =>
+          const RoutineEditorScreen(period: RoutinePeriod.evening),
     ),
 
     // ----- Not built yet -----

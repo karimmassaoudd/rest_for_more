@@ -3,6 +3,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../widgets/common/rfm_app_bar.dart';
 
+/// Opens a routine editor and says so when it was saved, like "Blocked
+/// apps updated successfully" on the Focus profile pages.
+Future<void> _openEditor(BuildContext context, String path, String name) async {
+  final saved = await context.push<bool>(path);
+  if (saved == true && context.mounted) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('$name updated')));
+  }
+}
+
 /// The routines, opened from Settings → Edit routines; works like
 /// Focus profiles.
 ///
@@ -22,13 +33,21 @@ class RoutineSettingsScreen extends StatelessWidget {
             icon: Icons.wb_twilight_rounded,
             title: 'Morning routine',
             subtitle: 'Steps to start your day',
-            onTap: () => context.push('/settings/routines/morning'),
+            onTap: () => _openEditor(
+              context,
+              '/settings/routines/morning',
+              'Morning routine',
+            ),
           ),
           _RoutineTile(
             icon: Icons.nights_stay_rounded,
             title: 'Evening routine',
             subtitle: 'Bedtime and evening activities',
-            onTap: () => context.push('/settings/routines/evening'),
+            onTap: () => _openEditor(
+              context,
+              '/settings/routines/evening',
+              'Evening routine',
+            ),
           ),
         ],
       ),

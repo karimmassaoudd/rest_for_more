@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/routines/routine_step.dart';
+import '../../models/routines/routine_time.dart';
 import '../../services/routines/routine_progress_storage.dart';
 import '../../services/routines/routine_session_controller.dart';
 import '../../services/routines/routine_steps_storage.dart';
@@ -101,8 +102,12 @@ class _RoutineScreenState extends State<RoutineScreen> {
           !RoutineSessionController.instance.isActive) {
         await storage.clearTicks();
       }
-      final morningSteps = await widget.morningStepsStorage.loadRoutineSteps();
-      final eveningSteps = await widget.eveningStepsStorage.loadRoutineSteps();
+      final morningSteps = sortedByTime(
+        await widget.morningStepsStorage.loadRoutineSteps(),
+      );
+      final eveningSteps = sortedByTime(
+        await widget.eveningStepsStorage.loadRoutineSteps(),
+      );
       final results = await Future.wait([
         storage.loadCompletedTasks(RoutinePeriod.morning),
         storage.loadCompletedTasks(RoutinePeriod.evening),
