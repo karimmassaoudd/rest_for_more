@@ -50,6 +50,9 @@ class SavedFocusProgressRepository implements FocusProgressRepository {
           ? Duration(milliseconds: record.plannedMillis)
           : null,
       profileName: record.profileName,
+      blockedAttempts: record.blockedAttempts,
+      emergencyUnlocks: record.emergencyUnlocks,
+      emergencyUnlockCancels: record.emergencyUnlockCancels,
     );
   }
 }

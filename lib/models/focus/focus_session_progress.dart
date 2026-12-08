@@ -12,6 +12,9 @@ class FocusSessionProgress {
     this.plannedDuration,
     this.timeZoneAtStart,
     this.profileName = '',
+    this.blockedAttempts = const {},
+    this.emergencyUnlocks = 0,
+    this.emergencyUnlockCancels = 0,
   });
 
   final DateTime startedAt;
@@ -24,6 +27,18 @@ class FocusSessionProgress {
 
   /// The focus profile that was used (Focus, Read, …), as it was named then.
   final String profileName;
+
+  /// Attempts to open a blocked app during the session, per app id.
+  final Map<String, int> blockedAttempts;
+
+  /// Emergency unlocks used during the session.
+  final int emergencyUnlocks;
+
+  /// Times the user opened Emergency unlock but chose "Stay focused".
+  final int emergencyUnlockCancels;
+
+  int get blockedAttemptsTotal =>
+      blockedAttempts.values.fold(0, (sum, count) => sum + count);
 
   bool get completed => endReason == FocusSessionEndReason.completed;
 }

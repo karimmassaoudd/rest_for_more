@@ -19,6 +19,8 @@ FocusSessionRecord _record({
   breaksTaken: 1,
   breaksAllowed: 1,
   blockedApps: const [],
+  blockedAttempts: const {'com.instagram.android': 3},
+  emergencyUnlockCancels: 1,
   endReason: endReason,
 );
 
@@ -42,6 +44,10 @@ void main() {
     expect(session.plannedDuration, const Duration(minutes: 25));
     expect(session.profileName, 'Read');
     expect(session.completed, isTrue);
+    expect(session.blockedAttempts, {'com.instagram.android': 3});
+    expect(session.blockedAttemptsTotal, 3);
+    expect(session.emergencyUnlockCancels, 1);
+    expect(session.emergencyUnlocks, 0);
   });
 
   test('stopped early and emergency unlock both count as stopped', () {
