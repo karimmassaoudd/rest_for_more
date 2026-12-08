@@ -8,13 +8,14 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../widgets/progress/focus_progress_widgets.dart';
 import '../../widgets/progress/routine_calendar.dart';
+import '../../services/DataLayer/data_manager.dart' as data_manager;
 
 /// Existing /progress route, enhanced with focus history and routine history.
 class RoutineHistoryScreen extends StatefulWidget {
   const RoutineHistoryScreen({
     super.key,
     this.storage = const RoutineProgressStorage(),
-    this.focusRepository = const SampleFocusProgressRepository(),
+    this.focusRepository = const SavedFocusProgressRepository(),
   });
   final RoutineProgressStorage storage;
   final FocusProgressRepository focusRepository;
@@ -34,8 +35,25 @@ class _RoutineHistoryScreenState extends State<RoutineHistoryScreen> {
     final today = DateUtils.dateOnly(DateTime.now());
     _month = DateTime(today.year, today.month);
     _selectedDay = today;
+    _load();
+    // This tab stays alive in the background: reload whenever something
+    // is saved (a focus session ends, a routine step is ticked, …).
+    data_manager.saveFileChanges.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    data_manager.saveFileChanges.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _load() {
     _routineHistory = widget.storage.loadHistory();
     _focusHistory = widget.focusRepository.loadSessions();
+  }
+
+  void _reload() {
+    if (mounted) setState(_load);
   }
 
   @override

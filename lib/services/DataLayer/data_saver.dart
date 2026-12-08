@@ -19,6 +19,10 @@ Directory? testSaveDirectory;
 /// so two saves at the same moment can't undo each other's changes.
 Future<void> _lastWrite = Future.value();
 
+/// Goes up by one after every save, so screens (like Progress) can listen
+/// and reload.
+final ValueNotifier<int> saveCount = ValueNotifier(0);
+
 String _scheduleTimeKey(RoutinePeriod period) => switch (period) {
   RoutinePeriod.morning => 'riseTime',
   RoutinePeriod.evening => 'sleepTime',
@@ -90,6 +94,7 @@ Future<void> updateValue(
       saveData[key] = value;
     }
     await _writeSaveData(file, saveData);
+    saveCount.value++;
   });
   // The next write waits for this one, even if this one fails.
   _lastWrite = write.then((_) {}, onError: (Object _) {});

@@ -369,7 +369,13 @@ class RecentFocusSessionCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${focusDuration(session.actualFocus)} · ${session.breaksTaken} breaks',
+                    [
+                      if (session.profileName.isNotEmpty) session.profileName,
+                      focusDuration(session.actualFocus),
+                      session.breaksTaken == 1
+                          ? '1 break'
+                          : '${session.breaksTaken} breaks',
+                    ].join(' · '),
                     style: AppFonts.montserrat(size: 10, color: p.muted),
                   ),
                 ],

@@ -1,6 +1,8 @@
 //here will the data be collected and fuctions called upon to save and load data, saved data function will be present in the data saver class and will be called upon by the data manager to save the data to a local file for now
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import '../../models/routines/routine_step.dart'
     show RoutinePeriod, RoutineStep;
 import 'data_saver.dart' as data_saver;
@@ -54,3 +56,7 @@ Future<void> updateValue(
   Object? Function(Object? current) update, {
   Directory? directory,
 }) => data_saver.updateValue(key, update, directory: directory);
+
+/// Changes after every save to the save file. Listen to it to reload
+/// a screen when its data may have changed.
+ValueListenable<int> get saveFileChanges => data_saver.saveCount;

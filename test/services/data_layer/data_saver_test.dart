@@ -203,4 +203,10 @@ void main() {
       );
     },
   );
+
+  test('every save tells listeners', () async {
+    final before = data_saver.saveCount.value;
+    await data_saver.saveValue('a', 1, directory: tempDirectory);
+    expect(data_saver.saveCount.value, before + 1);
+  });
 }

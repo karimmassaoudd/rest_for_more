@@ -11,6 +11,7 @@ class FocusSessionProgress {
     required this.endReason,
     this.plannedDuration,
     this.timeZoneAtStart,
+    this.profileName = '',
   });
 
   final DateTime startedAt;
@@ -20,6 +21,9 @@ class FocusSessionProgress {
   final FocusSessionEndReason endReason;
   final Duration? plannedDuration;
   final String? timeZoneAtStart;
+
+  /// The focus profile that was used (Focus, Read, …), as it was named then.
+  final String profileName;
 
   bool get completed => endReason == FocusSessionEndReason.completed;
 }
