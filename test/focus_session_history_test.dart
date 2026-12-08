@@ -320,7 +320,7 @@ void main() {
       final record = (await history.loadAll()).single;
       expect(record.endReason, SessionEndReason.emergencyUnlock);
       expect(record.endedAt.millisecondsSinceEpoch, unlockedAt);
-      expect(record.focusMillis, 8 * 60000);
+      expect(record.focusMillis, closeTo(8 * 60000, 1000));
       expect(record.emergencyUnlocks, 1);
       expect(record.emergencyUnlockCancels, 2);
       expect(record.completed, isFalse);

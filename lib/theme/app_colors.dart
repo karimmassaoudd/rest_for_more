@@ -26,6 +26,10 @@ abstract final class AppColors {
   // ----- Supporting -----
   static const moon = Color(0xFFFFC857);
   static const error = Color(0xFFB0473A);
+
+  /// [error] lightened for dark mode, where the dark red is hard to read
+  /// on the brown cards.
+  static const errorLight = Color(0xFFF8BDB2);
 }
 
 /// Routine colours, taken from the app theme (light or dark), so morning
@@ -42,6 +46,7 @@ class RoutinePalette {
     required this.accentSoft,
     required this.button,
     required this.buttonText,
+    required this.error,
   });
 
   factory RoutinePalette.of(BuildContext context) {
@@ -57,6 +62,7 @@ class RoutinePalette {
       accentSoft: p.accentSoft,
       button: p.accent,
       buttonText: p.onAccent,
+      error: p.error,
     );
   }
 
@@ -70,4 +76,5 @@ class RoutinePalette {
   final Color accentSoft;
   final Color button;
   final Color buttonText;
+  final Color error;
 }

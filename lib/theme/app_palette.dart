@@ -20,6 +20,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.border,
     required this.highlight,
     required this.onAccent,
+    required this.error,
   });
 
   /// Screen background.
@@ -52,6 +53,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Text and icons on top of [accent].
   final Color onAccent;
 
+  /// Errors and "stopped": the brand red, lighter in dark mode so it stays
+  /// readable on the brown cards.
+  final Color error;
+
   static const light = AppPalette(
     background: AppColors.backgroundWhite,
     surface: AppColors.surface,
@@ -63,6 +68,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     border: AppColors.lightBrown,
     highlight: AppColors.highlightYellow,
     onAccent: AppColors.backgroundWhite,
+    error: AppColors.error,
   );
 
   static const dark = AppPalette(
@@ -76,6 +82,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     border: AppColors.lightBrown,
     highlight: AppColors.highlightYellow,
     onAccent: AppColors.darkBrown,
+    error: AppColors.errorLight,
   );
 
   @override
@@ -90,6 +97,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? border,
     Color? highlight,
     Color? onAccent,
+    Color? error,
   }) {
     return AppPalette(
       background: background ?? this.background,
@@ -102,6 +110,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       border: border ?? this.border,
       highlight: highlight ?? this.highlight,
       onAccent: onAccent ?? this.onAccent,
+      error: error ?? this.error,
     );
   }
 
@@ -120,6 +129,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       border: Color.lerp(border, other.border, t)!,
       highlight: Color.lerp(highlight, other.highlight, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      error: Color.lerp(error, other.error, t)!,
     );
   }
 }

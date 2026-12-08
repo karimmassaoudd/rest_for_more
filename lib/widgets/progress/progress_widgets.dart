@@ -558,7 +558,7 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = RoutinePalette.of(context);
-    final color = completed ? p.accent : p.muted;
+    final color = completed ? p.accent : p.error;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -805,7 +805,7 @@ class MonthCalendar extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 color: day.completedSessions > 0
                                     ? p.accent
-                                    : AppColors.error,
+                                    : p.error,
                               ),
                             ),
                           if (day.routines != null)
@@ -825,11 +825,8 @@ class MonthCalendar extends StatelessWidget {
             alignment: WrapAlignment.center,
             children: [
               _Legend(color: p.accent, label: 'Focus completed'),
-              const _Legend(color: AppColors.error, label: 'Focus stopped'),
-              const _IconLegend(
-                icon: Icons.wb_sunny_rounded,
-                label: 'Morning done',
-              ),
+              _Legend(color: p.error, label: 'Focus stopped'),
+              _IconLegend(icon: Icons.wb_sunny_rounded, label: 'Morning done'),
               const _IconLegend(
                 icon: Icons.nightlight_round,
                 label: 'Evening done',

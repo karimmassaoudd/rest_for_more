@@ -438,7 +438,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 _isMorning
                     ? '${step.duration} · starts before wake-up'
                     : '${step.duration} · starts after bedtime',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: context.palette.error),
               )
             : Text(step.duration),
         trailing: PopupMenuButton<_StepAction>(

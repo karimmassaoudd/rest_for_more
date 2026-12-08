@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../models/routines/routine_step.dart';
+import '../../models/routines/routine_time.dart';
 import '../../theme/app_colors.dart';
 
 /// One activity in the routine list: time, an icon picked from the title,
@@ -123,7 +124,7 @@ class RoutineItemCard extends StatelessWidget {
                     SizedBox(
                       width: 52,
                       child: Text(
-                        step.time.replaceAll(' AM', '').replaceAll(' PM', ''),
+                        formatTime24h(parseRoutineTime(step.time)),
                         style: TextStyle(
                           color: completed ? palette.muted : palette.text,
                           fontSize: 10.5,

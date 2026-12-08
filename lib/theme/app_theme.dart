@@ -24,8 +24,8 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
     onSecondary: palette.onAccent,
     surface: palette.surface,
     onSurface: palette.text,
-    error: AppColors.error,
-    onError: AppColors.buttonText,
+    error: palette.error,
+    onError: isDark ? AppColors.darkBrown : AppColors.buttonText,
   );
 
   // Shared shapes, so every field and button has the same corners.
@@ -125,9 +125,9 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
       enabledBorder: field(palette.border),
       disabledBorder: field(palette.border.withValues(alpha: 0.4)),
       focusedBorder: field(palette.accent, 1.5),
-      errorBorder: field(AppColors.error),
-      focusedErrorBorder: field(AppColors.error, 1.5),
-      errorStyle: AppFonts.manrope(size: 12, color: AppColors.error),
+      errorBorder: field(palette.error),
+      focusedErrorBorder: field(palette.error, 1.5),
+      errorStyle: AppFonts.manrope(size: 12, color: palette.error),
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: palette.accent,
