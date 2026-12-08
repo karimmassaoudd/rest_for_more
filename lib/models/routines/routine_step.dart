@@ -8,6 +8,7 @@ class RoutineStep {
     required this.time,
     required this.duration,
     this.isCompleted = false,
+    this.icon,
   });
 
   /// Also used to save progress, so two steps shouldn't share a title.
@@ -20,6 +21,10 @@ class RoutineStep {
   final String duration;
   final bool isCompleted;
 
+  /// Key of the picked icon in `pickableIcons` ("book"), or null to guess
+  /// one from the title.
+  final String? icon;
+
   /// A copy with [isCompleted] changed; everything else stays.
   RoutineStep copyWith({bool? isCompleted}) {
     return RoutineStep(
@@ -27,6 +32,7 @@ class RoutineStep {
       time: time,
       duration: duration,
       isCompleted: isCompleted ?? this.isCompleted,
+      icon: icon,
     );
   }
 
@@ -35,6 +41,7 @@ class RoutineStep {
     'time': time,
     'duration': duration,
     'isCompleted': isCompleted,
+    'icon': ?icon,
   };
 
   factory RoutineStep.fromJson(Map<String, dynamic> json) => RoutineStep(
@@ -42,6 +49,8 @@ class RoutineStep {
     time: json['time'] as String? ?? '',
     duration: json['duration'] as String? ?? '',
     isCompleted: json['isCompleted'] as bool? ?? false,
+    // Old saves stored a number here; those fall back to the guess.
+    icon: json['icon'] is String ? json['icon'] as String : null,
   );
 }
 

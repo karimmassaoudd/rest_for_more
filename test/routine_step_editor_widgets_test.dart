@@ -18,12 +18,21 @@ void main() {
   );
 
   group('RoutineStepDialog', () {
-    testWidgets('has no icon picker (yet)', (tester) async {
+    testWidgets('an icon can be picked', (tester) async {
       await tester.pumpWidget(
         app(const Scaffold(body: RoutineStepDialog(initialTime: '21:30'))),
       );
 
-      expect(find.byType(IconButton), findsNothing);
+      await tester.tap(find.byKey(const Key('routine-step-icon-field')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pick an icon'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('icon-book')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pick an icon'), findsNothing);
+      expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
+      expect(find.text('Tap to change'), findsOneWidget);
     });
 
     testWidgets('a saved step time takes precedence over the initial time', (

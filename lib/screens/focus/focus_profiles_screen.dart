@@ -2,11 +2,11 @@ import 'package:app_blocker/app_blocker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../models/focus/focus_profile_meta.dart';
+import '../../services/focus/focus_profile_icons.dart';
 import '../../services/focus/profile_events.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
-import '../../widgets/common/text_input_dialog.dart';
+import '../../widgets/focus/profile_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
 
 /// All focus profiles, opened from Settings → Edit profiles.
@@ -46,25 +46,23 @@ class _FocusProfilesScreenState extends State<FocusProfilesScreen> {
     }
   }
 
-  /// Asks for a name and creates an empty profile with it.
+  /// Asks for a name and an icon, and creates an empty profile with them.
   Future<void> _onCreatePressed() async {
-    final name = await showTextInputDialog(
+    final details = await showProfileDialog(
       context,
-      title: 'Enter Profile Name',
-      hint: 'e.g. Study',
+      title: 'New profile',
       confirmLabel: 'Create',
     );
-    if (name == null || name.trim().isEmpty) return;
+    if (details == null) return;
 
+    // The creation time is unique enough as an id.
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
     try {
       await _blocker.createProfile(
-        BlockProfile(
-          // The creation time is unique enough as an id.
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          name: name.trim(),
-          appIdentifiers: [],
-        ),
+        BlockProfile(id: id, name: details.name, appIdentifiers: []),
       );
+      final icon = details.icon;
+      if (icon != null) await FocusProfileIcons.instance.setIcon(id, icon);
       profilesChanged.value++;
       await _loadProfiles();
     } catch (error) {
@@ -133,7 +131,11 @@ class _FocusProfilesScreenState extends State<FocusProfilesScreen> {
               horizontal: 16,
               vertical: 4,
             ),
-            leading: Icon(metaFor(profile.id).icon),
+            leading: ValueListenableBuilder<Map<String, String>>(
+              valueListenable: FocusProfileIcons.instance.chosen,
+              builder: (context, _, _) =>
+                  Icon(FocusProfileIcons.instance.iconFor(profile.id)),
+            ),
             title: Text(profile.name),
             subtitle: Text('${profile.appIdentifiers.length} apps blocked'),
             onTap: () => _openProfile(profile),

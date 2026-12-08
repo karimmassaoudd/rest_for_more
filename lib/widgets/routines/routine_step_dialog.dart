@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../models/routines/routine_step.dart';
 import '../../models/routines/routine_time.dart';
+import '../../models/routines/routine_step_icon.dart';
+import '../common/icon_picker_dialog.dart';
 
 /// Shows the add/edit step box in the middle of the screen, like "Enter
 /// profile name". Returns the step, or null when cancelled.
@@ -68,12 +70,16 @@ class _RoutineStepDialogState extends State<RoutineStepDialog> {
   late TimeOfDay _selectedTime;
   String? _error;
 
+  /// Key of the picked icon, or null to guess from the name.
+  String? _icon;
+
   bool get _isEditing => widget.step != null;
 
   @override
   void initState() {
     super.initState();
     final step = widget.step;
+    _icon = step?.icon;
     _titleController = TextEditingController(text: step?.title ?? '');
     // "15 min" → "15"; new steps start at 10 minutes.
     _durationController = TextEditingController(
@@ -113,6 +119,11 @@ class _RoutineStepDialogState extends State<RoutineStepDialog> {
     }
   }
 
+  Future<void> _chooseIcon() async {
+    final key = await showIconPickerDialog(context, selected: _icon);
+    if (key != null) setState(() => _icon = key);
+  }
+
   /// Checks the input and closes the dialog with the step.
   void _submit() {
     final title = _titleController.text.trim();
@@ -145,6 +156,7 @@ class _RoutineStepDialogState extends State<RoutineStepDialog> {
         title: title,
         duration: '$minutes min',
         isCompleted: widget.step?.isCompleted ?? false,
+        icon: _icon,
       ),
     );
   }
@@ -163,10 +175,37 @@ class _RoutineStepDialogState extends State<RoutineStepDialog> {
               controller: _titleController,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => _clearError(),
+              // Also redraws the icon guessed from the name.
+              onChanged: (_) => setState(() => _error = null),
               decoration: const InputDecoration(
                 labelText: 'Name',
                 hintText: 'e.g. Lay out clothes',
+              ),
+            ),
+            const SizedBox(height: 12),
+            InkWell(
+              key: const Key('routine-step-icon-field'),
+              onTap: _chooseIcon,
+              borderRadius: BorderRadius.circular(12),
+              child: InputDecorator(
+                decoration: const InputDecoration(labelText: 'Icon'),
+                child: Row(
+                  children: [
+                    Icon(
+                      iconForStep(
+                        RoutineStep(
+                          title: _titleController.text,
+                          time: '',
+                          duration: '',
+                          icon: _icon,
+                        ),
+                      ),
+                      size: 22,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(_icon == null ? 'Choose an icon' : 'Tap to change'),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -185,8 +224,7 @@ class _RoutineStepDialogState extends State<RoutineStepDialog> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => _clearError(),
               decoration: const InputDecoration(
-                labelText: 'Duration',
-                suffixText: 'min',
+                labelText: 'Duration (minutes)',
               ),
             ),
             if (error != null)

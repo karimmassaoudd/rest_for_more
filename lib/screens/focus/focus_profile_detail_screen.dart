@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/focus/focus_profile_meta.dart';
 import '../../models/focus/hard_always_available_apps.dart';
-
+import '../../services/focus/focus_profile_icons.dart';
+import '../../widgets/focus/profile_dialog.dart';
 import '../../services/focus/always_available_apps_store.dart';
 import '../../services/focus/installed_apps_service.dart';
 import '../../services/focus/profile_edit_guard.dart';
@@ -13,7 +14,6 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
-import '../../widgets/common/text_input_dialog.dart';
 import '../../widgets/focus/app_info_list.dart';
 
 /// Detail page for one focus profile: rename or delete it, and see and
@@ -92,35 +92,58 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
   // Actions
   // ------------------------------------------------------------------
 
-  Future<void> _renameProfile() async {
+  /// Changes the name and the icon. Built-in profiles keep their name but
+  /// can change their icon.
+  Future<void> _editProfile() async {
     if (!await profileEditingAllowed(context)) return;
     if (!mounted) return;
 
     if (metaFor(_profile.id).isCore) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Core profiles cannot be renamed')),
+        SnackBar(
+          content: Text(
+            "${_profile.name} is built into Rest For More and keeps its name "
+            'and icon. You can still choose which apps it blocks.',
+          ),
+        ),
       );
       return;
     }
 
-    final newName = await showTextInputDialog(
+    final icons = FocusProfileIcons.instance;
+    final details = await showProfileDialog(
       context,
-      title: 'Rename Profile',
-      initialValue: _profile.name,
+      title: 'Edit profile',
       confirmLabel: 'Save',
-      autofocus: true,
+      initialName: _profile.name,
+      initialIcon: icons.keyFor(_profile.id),
+      fallbackIcon: icons.iconFor(_profile.id),
     );
-    if (newName == null || newName.trim().isEmpty) return;
+    if (details == null) return;
 
-    await _blocker.updateProfile(
-      BlockProfile(
-        id: _profile.id,
-        name: newName.trim(),
-        appIdentifiers: _profile.appIdentifiers,
-      ),
-    );
-    profilesChanged.value++;
-    await _refreshProfile();
+    try {
+      final icon = details.icon;
+      if (icon != null && icon != icons.keyFor(_profile.id)) {
+        await icons.setIcon(_profile.id, icon);
+      }
+      if (details.name != _profile.name) {
+        await _blocker.updateProfile(
+          BlockProfile(
+            id: _profile.id,
+            name: details.name,
+            appIdentifiers: _profile.appIdentifiers,
+          ),
+        );
+        profilesChanged.value++;
+        await _refreshProfile();
+      }
+    } catch (error) {
+      debugPrint('Saving the profile failed: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Couldn't save the changes. Try again.")),
+      );
+    }
   }
 
   Future<void> _deleteProfile() async {
@@ -151,6 +174,7 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
 
     await _blocker.deleteProfile(_profile.id);
     await _store.removeProfile(_profile.id);
+    await FocusProfileIcons.instance.remove(_profile.id);
     profilesChanged.value++;
 
     if (mounted) Navigator.of(context).pop();
@@ -203,7 +227,6 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
   Widget build(BuildContext context) {
     final blockedApps = _resolveApps(_profile.appIdentifiers);
     final alwaysAvailableApps = _resolveApps(_alwaysAvailableApps);
-    final meta = metaFor(_profile.id);
     final palette = context.palette;
 
     return Scaffold(
@@ -213,7 +236,14 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
         children: [
           Row(
             children: [
-              Icon(meta.icon, size: 40, color: palette.accent),
+              ValueListenableBuilder<Map<String, String>>(
+                valueListenable: FocusProfileIcons.instance.chosen,
+                builder: (context, _, _) => Icon(
+                  FocusProfileIcons.instance.iconFor(_profile.id),
+                  size: 40,
+                  color: palette.accent,
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -227,7 +257,8 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
               ),
               IconButton(
                 icon: const Icon(Icons.edit),
-                onPressed: _renameProfile,
+                tooltip: 'Edit name and icon',
+                onPressed: _editProfile,
               ),
               IconButton(
                 icon: const Icon(Icons.delete),

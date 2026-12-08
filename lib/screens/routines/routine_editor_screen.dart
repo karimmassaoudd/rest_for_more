@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/routines/routine_step.dart';
 import '../../models/routines/routine_time.dart';
+import '../../models/routines/routine_step_icon.dart';
 import '../../services/routines/routine_steps_storage.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
@@ -349,9 +350,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               children: [
                 Text(
                   _scheduleTime,
-                  style: AppFonts.cormorant(
-                    size: 26,
-                    weight: FontWeight.w600,
+                  style: AppFonts.manrope(
+                    size: 22,
+                    weight: FontWeight.w700,
                     color: palette.text,
                   ),
                 ),
@@ -408,6 +409,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final time = step.time.trim().isEmpty
         ? '--:--'
         : formatTime24h(parseRoutineTime(step.time));
+    final where = _isMorning ? 'starts before wake-up' : 'starts after bedtime';
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       clipBehavior: Clip.antiAlias,
@@ -418,29 +420,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           top: 4,
           bottom: 4,
         ),
-        leading: SizedBox(
-          width: 48,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              time,
-              style: AppFonts.montserrat(
-                size: 13,
-                weight: FontWeight.w700,
-                color: palette.text,
-              ),
-            ),
-          ),
-        ),
+        leading: Icon(iconForStep(step)),
         title: Text(step.title),
-        subtitle: outOfRange
-            ? Text(
-                _isMorning
-                    ? '${step.duration} · starts before wake-up'
-                    : '${step.duration} · starts after bedtime',
-                style: TextStyle(color: context.palette.error),
-              )
-            : Text(step.duration),
+        subtitle: Text(
+          outOfRange
+              ? '$time · ${step.duration} · $where'
+              : '$time · ${step.duration}',
+          style: outOfRange ? TextStyle(color: palette.error) : null,
+        ),
         trailing: PopupMenuButton<_StepAction>(
           tooltip: 'More',
           icon: Icon(Icons.more_vert, color: palette.muted),
