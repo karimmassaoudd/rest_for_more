@@ -197,6 +197,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get profileLastBackup => 'Laatste back-up: nooit';
 
   @override
+  String profileLastBackupAt(Object time) {
+    return 'Laatste back-up: $time';
+  }
+
+  @override
+  String get profileBackupDone => 'Back-up gemaakt';
+
+  @override
+  String get backupUnavailable =>
+      'Back-up is nu niet beschikbaar. Controleer je internet en start de app opnieuw.';
+
+  @override
+  String get backupNotLoggedIn => 'Log in om een back-up te maken.';
+
+  @override
+  String get backupSessionRunning => 'Stop eerst je focussessie of routine.';
+
+  @override
+  String get backupUnreadable =>
+      'Deze back-up kan niet worden gelezen. Werk de app bij en probeer het opnieuw.';
+
+  @override
+  String get backupFailed =>
+      'Dat lukte niet. Controleer je internet en probeer het opnieuw. Er is niets op deze telefoon veranderd.';
+
+  @override
   String get profileComingSoon => 'Binnenkort beschikbaar';
 
   @override

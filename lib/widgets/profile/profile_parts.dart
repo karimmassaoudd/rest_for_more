@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
+import '../../services/backup/backup_service.dart';
 
 /// Profile page frame: centred title above a scrollable list.
 /// Same layout for signed-in and guest.
@@ -148,39 +149,94 @@ class ProfileActionRow extends StatelessWidget {
   }
 }
 
-/// "Back up my data" row. Not built yet: shown with a "Coming soon" chip
-/// and does nothing.
-class BackupRow extends StatelessWidget {
+/// "Back up my data" row: uploads everything now and shows when the last
+/// backup was made. Only on the logged-in profile.
+class BackupRow extends StatefulWidget {
   const BackupRow({super.key});
+
+  @override
+  State<BackupRow> createState() => _BackupRowState();
+}
+
+class _BackupRowState extends State<BackupRow> {
+  bool _busy = false;
+
+  Future<void> _backUp() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    String message;
+    try {
+      await BackupService.instance.backUpNow();
+      message = l10n.profileBackupDone;
+    } on BackupException catch (error) {
+      message = backupProblemText(l10n, error.problem);
+    }
+    if (mounted) setState(() => _busy = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// E.g. "8 Dec 2026, 22:45".
+  String _format(BuildContext context, DateTime time) {
+    final material = MaterialLocalizations.of(context);
+    final clock = material.formatTimeOfDay(
+      TimeOfDay.fromDateTime(time),
+      alwaysUse24HourFormat: true,
+    );
+    return '${material.formatMediumDate(time)}, $clock';
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
-    return ListTile(
-      enabled: false,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: Icon(
-        Icons.cloud_upload_outlined,
-        color: palette.muted,
-        size: 22,
-      ),
-      title: Text(
-        l10n.profileBackup,
-        style: AppFonts.manrope(
-          size: 15,
-          weight: FontWeight.w600,
-          color: palette.text,
+    return ValueListenableBuilder<DateTime?>(
+      valueListenable: BackupService.instance.lastBackup,
+      builder: (context, last, _) => ListTile(
+        onTap: _busy ? null : _backUp,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        leading: Icon(
+          Icons.cloud_upload_outlined,
+          color: palette.muted,
+          size: 22,
         ),
+        title: Text(
+          l10n.profileBackup,
+          style: AppFonts.manrope(
+            size: 15,
+            weight: FontWeight.w600,
+            color: palette.text,
+          ),
+        ),
+        subtitle: Text(
+          last == null
+              ? l10n.profileLastBackup
+              : l10n.profileLastBackupAt(_format(context, last)),
+          style: AppFonts.manrope(size: 12, color: palette.muted),
+        ),
+        trailing: _busy
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(Icons.chevron_right, color: palette.muted),
       ),
-      subtitle: Text(
-        l10n.profileLastBackup,
-        style: AppFonts.manrope(size: 12, color: palette.muted),
-      ),
-      trailing: const ComingSoonChip(),
     );
   }
 }
+
+/// The message for a backup or restore that didn't work.
+String backupProblemText(AppLocalizations l10n, BackupProblem problem) =>
+    switch (problem) {
+      BackupProblem.unavailable => l10n.backupUnavailable,
+      BackupProblem.notLoggedIn => l10n.backupNotLoggedIn,
+      BackupProblem.sessionRunning => l10n.backupSessionRunning,
+      BackupProblem.unreadable => l10n.backupUnreadable,
+      BackupProblem.failed => l10n.backupFailed,
+    };
 
 /// "How Rest For More works" row: reopens the onboarding tutorial as a
 /// manual. Done or back returns here; nothing else changes.

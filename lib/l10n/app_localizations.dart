@@ -428,7 +428,7 @@ abstract class AppLocalizations {
   /// **'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.'**
   String get profileDeleteMessage;
 
-  /// Profile backup button (not built yet).
+  /// Profile row: backs up everything now.
   ///
   /// In en, this message translates to:
   /// **'Back up my data'**
@@ -439,6 +439,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last backup: never'**
   String get profileLastBackup;
+
+  /// Shown under the backup button.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {time}'**
+  String profileLastBackupAt(Object time);
+
+  /// Snackbar after a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup done'**
+  String get profileBackupDone;
+
+  /// Supabase didn't start.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup isn\'t available right now. Check your internet and restart the app.'**
+  String get backupUnavailable;
+
+  /// Backup without a login.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to back up your data.'**
+  String get backupNotLoggedIn;
+
+  /// Restore while a session runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop your focus session or routine first.'**
+  String get backupSessionRunning;
+
+  /// Damaged or newer backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup can\'t be read. Update the app and try again.'**
+  String get backupUnreadable;
+
+  /// Backup or restore failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Check your internet and try again. Nothing on this phone was changed.'**
+  String get backupFailed;
 
   /// Badge or snackbar for features that aren't built yet.
   ///

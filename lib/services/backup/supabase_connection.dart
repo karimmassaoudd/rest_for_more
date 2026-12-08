@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_service.dart';
+import 'backup_service.dart';
 
 /// Read from clerk.json: flutter run --dart-define-from-file=clerk.json
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -55,16 +56,16 @@ class SupabaseConnection {
     }
   }
 
-  /// Reacts when someone logs in (also when the app starts already logged
-  /// in). For now only the debug check; later the backup and the restore
-  /// offer start here.
+  /// Reacts when someone logs in (also when the app starts already logged in) or out: fetches or forgets the last backup time.
   Future<void> _watchLogin() async {
     try {
       final auth = await AuthService.instance.state;
       void onAuthChanged() {
         final signedIn = auth.isSignedIn;
-        if (signedIn && !_wasSignedIn && kDebugMode) {
-          unawaited(_debugCheck());
+        if (signedIn && !_wasSignedIn) {
+          unawaited(BackupService.instance.refreshLastBackup());
+        } else if (!signedIn && _wasSignedIn) {
+          BackupService.instance.clear();
         }
         _wasSignedIn = signedIn;
       }
@@ -91,26 +92,6 @@ class SupabaseConnection {
     }
   }
 
-  /// Debug builds only: says in the console whether the backups table can
-  /// be reached. Remove once backup works.
-  Future<void> _debugCheck() async {
-    if (await _clerkToken() == null) {
-      debugPrint(
-        'Supabase check skipped: not logged in (guests have no access).',
-      );
-      return;
-    }
-    try {
-      final row = await client
-          .from('backups')
-          .select('updated_at')
-          .maybeSingle();
-      debugPrint(
-        'Supabase connection OK: '
-        '${row == null ? 'no backup yet' : 'last backup ${row['updated_at']}'}',
-      );
-    } catch (error) {
-      debugPrint('Supabase check failed: $error');
-    }
-  }
+  /// True when someone is logged in; false for guests.
+  Future<bool> hasLogin() async => await _clerkToken() != null;
 }

@@ -197,6 +197,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLastBackup => 'Last backup: never';
 
   @override
+  String profileLastBackupAt(Object time) {
+    return 'Last backup: $time';
+  }
+
+  @override
+  String get profileBackupDone => 'Backup done';
+
+  @override
+  String get backupUnavailable =>
+      'Backup isn\'t available right now. Check your internet and restart the app.';
+
+  @override
+  String get backupNotLoggedIn => 'Log in to back up your data.';
+
+  @override
+  String get backupSessionRunning =>
+      'Stop your focus session or routine first.';
+
+  @override
+  String get backupUnreadable =>
+      'This backup can\'t be read. Update the app and try again.';
+
+  @override
+  String get backupFailed =>
+      'That didn\'t work. Check your internet and try again. Nothing on this phone was changed.';
+
+  @override
   String get profileComingSoon => 'Coming soon';
 
   @override
