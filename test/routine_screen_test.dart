@@ -37,6 +37,7 @@ void main() {
         theme: buildAppTheme(),
         home: RoutineScreen(
           period: RoutinePeriod.morning,
+          progressStorage: _MemoryProgressStorage(),
           morningStepsStorage: morningStorage,
           eveningStepsStorage: _TestRoutineStepsStorage(
             period: RoutinePeriod.evening,
@@ -153,4 +154,22 @@ class _TestRoutineStepsStorage extends RoutineStepsStorage {
 
   @override
   List<RoutineStep> getRoutineSteps() => steps;
+}
+
+/// Keeps the history in memory, so widget tests never touch real files.
+/// Today's ticks still use the mocked SharedPreferences.
+class _MemoryProgressStorage extends RoutineProgressStorage {
+  _MemoryProgressStorage();
+
+  final _days = <RoutineDayRecord>[];
+
+  @override
+  Future<List<RoutineDayRecord>> loadHistory() async => List.of(_days);
+
+  @override
+  Future<void> saveDay(RoutineDayRecord record) async {
+    _days
+      ..removeWhere((day) => day.date == record.date)
+      ..add(record);
+  }
 }

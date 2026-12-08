@@ -1,10 +1,25 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_application_rest_for_more/services/DataLayer/data_saver.dart'
+    as data_saver;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
 import 'package:flutter_application_rest_for_more/services/routines/routine_progress_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  late Directory saveDirectory;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    saveDirectory = await Directory.systemTemp.createTemp(
+      'routine_progress_test_',
+    );
+    data_saver.testSaveDirectory = saveDirectory;
+  });
+
+  tearDown(() => saveDirectory.delete(recursive: true));
   const storage = RoutineProgressStorage();
 
   test('daily history records counts and which steps were done', () async {
@@ -69,4 +84,70 @@ void main() {
   test('03:59 still belongs to the day before', () {
     expect(storage.progressDay(DateTime(2026, 11, 16, 3, 59)), '2026-11-15');
   });
+
+  test('the history is kept in the save file', () async {
+    await storage.saveToday(
+      morningSteps: const [
+        RoutineStep(
+          title: 'Water',
+          time: '07:00',
+          duration: '5 min',
+          isCompleted: true,
+        ),
+      ],
+      eveningSteps: const [],
+      now: DateTime(2026, 11, 15, 9),
+    );
+
+    final saveData = jsonDecode(
+      await File(
+        '${saveDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+      ).readAsString(),
+    ) as Map<String, dynamic>;
+    expect(saveData[RoutineProgressStorage.historySaveKey], hasLength(1));
+  });
+
+  test('saving the same day twice keeps one record', () async {
+    final day = DateTime(2026, 11, 15, 9);
+    const notDone = RoutineStep(
+      title: 'Water',
+      time: '07:00',
+      duration: '5 min',
+    );
+    await storage.saveToday(
+      morningSteps: const [notDone],
+      eveningSteps: const [],
+      now: day,
+    );
+    await storage.saveToday(
+      morningSteps: [notDone.copyWith(isCompleted: true)],
+      eveningSteps: const [],
+      now: day,
+    );
+
+    final record = (await storage.loadHistory()).single;
+    expect(record.morningCompleted, 1);
+  });
+
+  test(
+    'an old history in SharedPreferences moves to the save file once',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'routine_history_v1':
+            '[{"date":"2026-11-10","morningCompleted":2,"morningTotal":5,'
+            '"eveningCompleted":0,"eveningTotal":5}]',
+      });
+
+      expect(await storage.loadHistory(), hasLength(1));
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getString('routine_history_v1'), isNull);
+
+      await storage.saveToday(
+        morningSteps: const [],
+        eveningSteps: const [],
+        now: DateTime(2026, 11, 11, 9),
+      );
+      expect(await storage.loadHistory(), hasLength(2));
+    },
+  );
 }
