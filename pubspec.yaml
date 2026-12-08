@@ -38,6 +38,7 @@ dependencies:
   clerk_flutter: 0.0.18-beta
   clerk_auth: 0.0.18-beta # Used for Strategy and error types.
   google_sign_in: ^7.2.0
+  supabase_flutter: ^2.18.4
 
 dev_dependencies:
   flutter_test:

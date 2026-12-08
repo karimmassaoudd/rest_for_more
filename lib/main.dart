@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'l10n/app_localizations.dart';
 import 'router.dart';
+import 'services/backup/supabase_connection.dart';
 import 'services/auth/auth_service.dart';
 import 'services/focus/active_focus_profile.dart';
 import 'services/focus/focus_profile_icons.dart';
@@ -43,6 +44,7 @@ Future<void> main() async {
 Future<void> _initializePlatformServices() async {
   await FocusProfileIcons.instance.load();
   AuthService.instance.start();
+  await SupabaseConnection.instance.start();
   await TimerNotificationService.instance.init();
   // Opening the app stops a ringing end-of-session alarm.
   await TimerNotificationService.instance.stopFocusAlarmIfOver();
