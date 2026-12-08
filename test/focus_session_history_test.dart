@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter_application_rest_for_more/services/DataLayer/data_saver.dart'
+    as data_saver;
 import 'package:flutter_application_rest_for_more/models/focus/focus_session_record.dart';
 import 'package:flutter_application_rest_for_more/services/focus/focus_session_history.dart';
 import 'package:flutter_application_rest_for_more/services/focus/session_store.dart';
@@ -57,7 +60,17 @@ Map<String, Object> _runningSession({
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  late Directory saveDirectory;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    saveDirectory = await Directory.systemTemp.createTemp(
+      'focus_history_test_',
+    );
+    data_saver.testSaveDirectory = saveDirectory;
+  });
+
+  tearDown(() => saveDirectory.delete(recursive: true));
   const history = FocusSessionHistory();
 
   group('FocusSessionRecord', () {
@@ -143,6 +156,49 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'focus_session_history_v1': <String>['not json', good],
       });
+      expect(await history.loadAll(), hasLength(1));
+    });
+
+    test('sessions are saved in the save file', () async {
+      await history.add(_record(start: DateTime(2026, 11, 28, 9)));
+
+      final saveData = jsonDecode(
+        await File(
+          '${saveDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+        ).readAsString(),
+      ) as Map<String, dynamic>;
+      expect(saveData[FocusSessionHistory.saveKey], hasLength(1));
+    });
+
+    test(
+      'an old history in SharedPreferences moves to the save file once',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'focus_session_history_v1': <String>[
+            jsonEncode(_record(start: DateTime(2026, 11, 27, 9)).toJson()),
+          ],
+        });
+
+        expect(await history.loadAll(), hasLength(1));
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getStringList('focus_session_history_v1'), isNull);
+
+        await history.add(_record(start: DateTime(2026, 11, 28, 9)));
+        expect(await history.loadAll(), hasLength(2));
+      },
+    );
+
+    test('a broken entry in the save file is skipped', () async {
+      await File(
+        '${saveDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+      ).writeAsString(
+        jsonEncode({
+          FocusSessionHistory.saveKey: [
+            'nope',
+            _record(start: DateTime(2026, 11, 28, 9)).toJson(),
+          ],
+        }),
+      );
       expect(await history.loadAll(), hasLength(1));
     });
   });

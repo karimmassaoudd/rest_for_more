@@ -4,32 +4,36 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/focus/focus_session_record.dart';
+import '../DataLayer/data_manager.dart' as data_manager;
 
-/// The focus session history on the phone: one entry per finished
-/// session. Same idea as RoutineProgressStorage.
+/// The focus session history: one entry per finished session, kept in the
+/// app's save file (LocalSaveFile.json) under [saveKey].
 ///
-/// Each entry is saved as its own JSON string, so one broken entry can't
-/// make the whole history unreadable.
-/// Don't rename the key: that would lose the saved history.
+/// Older versions kept it in SharedPreferences; the first load or save
+/// moves it into the save file.
+///
+/// An entry that can't be read is skipped, so one broken entry can't make
+/// the whole history unreadable.
+/// Don't rename [saveKey]: that would lose the saved history.
 class FocusSessionHistory {
   const FocusSessionHistory();
 
-  static const _historyKey = 'focus_session_history_v1';
+  /// Key of the history in the save file.
+  static const saveKey = 'focusSessions';
 
-  /// Prefs re-read from disk, in case another part of the app changed them.
-  Future<SharedPreferences> _fresh() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.reload();
-    return prefs;
-  }
+  /// Where older versions kept the history.
+  static const _oldPrefsKey = 'focus_session_history_v1';
 
   /// All saved sessions, oldest first. Unreadable entries are skipped.
   Future<List<FocusSessionRecord>> loadAll() async {
-    final prefs = await _fresh();
+    await _moveOldHistory();
+    final saved = await data_manager.loadValue(saveKey);
     final records = <FocusSessionRecord>[];
-    for (final entry in prefs.getStringList(_historyKey) ?? const <String>[]) {
-      final record = _decode(entry);
-      if (record != null) records.add(record);
+    if (saved is List) {
+      for (final entry in saved) {
+        final record = _decode(entry);
+        if (record != null) records.add(record);
+      }
     }
     records.sort((a, b) => a.startedAt.compareTo(b.startedAt));
     return records;
@@ -50,20 +54,56 @@ class FocusSessionHistory {
   /// Saves [record]. An entry with the same id (start time) is replaced,
   /// so saving the same session twice never creates a duplicate.
   Future<void> add(FocusSessionRecord record) async {
-    final prefs = await _fresh();
-    final entries =
-        (prefs.getStringList(_historyKey) ?? <String>[])
-            .where((entry) => _decode(entry)?.id != record.id)
-            .toList()
-          ..add(jsonEncode(record.toJson()));
-    await prefs.setStringList(_historyKey, entries);
+    await _moveOldHistory();
+    await data_manager.updateValue(
+      saveKey,
+      (saved) => _withEntries(saved, [record.toJson()]),
+    );
   }
 
-  FocusSessionRecord? _decode(String entry) {
+  /// Moves a history saved by an older version into the save file, once.
+  Future<void> _moveOldHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload(); // another part of the app may have changed them
+    final oldEntries = prefs.getStringList(_oldPrefsKey);
+    if (oldEntries == null) return;
+
+    final oldRecords = <Map<String, dynamic>>[];
+    for (final entry in oldEntries) {
+      try {
+        oldRecords.add(jsonDecode(entry) as Map<String, dynamic>);
+      } catch (error) {
+        debugPrint('Skipping unreadable focus session entry: $error');
+      }
+    }
+    await data_manager.updateValue(
+      saveKey,
+      (saved) => _withEntries(saved, oldRecords),
+    );
+    await prefs.remove(_oldPrefsKey);
+  }
+
+  /// The [saved] list plus [newEntries]. A saved entry with the same id as
+  /// a new one is left out, so it gets replaced instead of doubled.
+  static List<Object?> _withEntries(
+    Object? saved,
+    List<Map<String, dynamic>> newEntries,
+  ) {
+    final newIds = newEntries
+        .map((entry) => _decode(entry)?.id)
+        .whereType<String>()
+        .toSet();
+    return [
+      if (saved is List)
+        for (final entry in saved)
+          if (!newIds.contains(_decode(entry)?.id)) entry,
+      ...newEntries,
+    ];
+  }
+
+  static FocusSessionRecord? _decode(Object? entry) {
     try {
-      return FocusSessionRecord.fromJson(
-        jsonDecode(entry) as Map<String, dynamic>,
-      );
+      return FocusSessionRecord.fromJson(entry as Map<String, dynamic>);
     } catch (error) {
       debugPrint('Skipping unreadable focus session entry: $error');
       return null;
