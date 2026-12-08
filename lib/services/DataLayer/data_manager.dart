@@ -39,3 +39,18 @@ Future<void> saveScheduleTime(
     directory: directory,
   );
 }
+
+/// The value saved under [key], or null. See data_saver.loadValue.
+Future<Object?> loadValue(String key, {Directory? directory}) =>
+    data_saver.loadValue(key, directory: directory);
+
+/// Saves [value] under [key]; null removes it.
+Future<void> saveValue(String key, Object? value, {Directory? directory}) =>
+    data_saver.saveValue(key, value, directory: directory);
+
+/// Changes what is saved under [key] without losing other saves.
+Future<void> updateValue(
+  String key,
+  Object? Function(Object? current) update, {
+  Directory? directory,
+}) => data_saver.updateValue(key, update, directory: directory);

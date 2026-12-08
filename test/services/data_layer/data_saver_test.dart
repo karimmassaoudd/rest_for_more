@@ -175,4 +175,32 @@ void main() {
       );
     },
   );
+
+  test('two saves at the same moment both end up in the file', () async {
+    await Future.wait([
+      data_saver.saveValue('a', 1, directory: tempDirectory),
+      data_saver.saveValue('b', 2, directory: tempDirectory),
+    ]);
+
+    expect(await data_saver.loadValue('a', directory: tempDirectory), 1);
+    expect(await data_saver.loadValue('b', directory: tempDirectory), 2);
+  });
+
+  test(
+    'a broken file is kept as a backup and a fresh one is started',
+    () async {
+      await File(
+        '${tempDirectory.path}${Platform.pathSeparator}LocalSaveFile.json',
+      ).writeAsString('{not json');
+
+      expect(await data_saver.loadValue('a', directory: tempDirectory), isNull);
+      await data_saver.saveValue('a', 1, directory: tempDirectory);
+
+      expect(await data_saver.loadValue('a', directory: tempDirectory), 1);
+      expect(
+        tempDirectory.listSync().where((f) => f.path.contains('.broken-')),
+        hasLength(1),
+      );
+    },
+  );
 }
