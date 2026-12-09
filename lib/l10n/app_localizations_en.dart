@@ -188,7 +188,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteMessage =>
-      'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.';
+      'This permanently deletes your account and your backup. Your focus profiles, routines and history stay on this phone. This can\'t be undone.';
+
+  @override
+  String get profileDeleteBackupFailed =>
+      'Your account wasn\'t deleted: your backup couldn\'t be removed. Check your internet and try again.';
 
   @override
   String get profileBackup => 'Back up my data';

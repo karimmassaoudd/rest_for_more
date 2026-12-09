@@ -188,7 +188,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get profileDeleteMessage =>
-      'Je account wordt permanent verwijderd. Je focusprofielen, routines en geschiedenis blijven op deze telefoon staan. Dit kan niet ongedaan worden gemaakt.';
+      'Hiermee verwijder je je account en je back-up permanent. Je focusprofielen, routines en geschiedenis blijven op deze telefoon. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get profileDeleteBackupFailed =>
+      'Je account is niet verwijderd: je back-up kon niet worden verwijderd. Controleer je internet en probeer het opnieuw.';
 
   @override
   String get profileBackup => 'Maak een back-up van mijn gegevens';

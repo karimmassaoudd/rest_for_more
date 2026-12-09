@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/auth/auth_errors.dart';
 import '../../services/auth/auth_flow.dart';
 import '../../services/onboarding/welcome_choice_store.dart';
+import '../../services/backup/backup_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
@@ -20,7 +21,7 @@ import '../../widgets/profile/profile_parts.dart';
 /// Profile tab.
 ///
 /// Signed in: name, email and initials avatar, appearance, language,
-/// manual, backup (coming soon), log out and delete account.
+/// manual, backup and load backup, log out and delete account.
 /// Guest: explains data stays on this phone, with buttons to create an
 /// account or log in, plus appearance, language and the manual.
 class ProfileScreen extends StatelessWidget {
@@ -76,7 +77,11 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       destructive: true,
     );
     if (!confirmed || !mounted) return;
-    await _run(AuthFlow.instance.deleteAccount);
+    await _run(() async {
+      // First the backup: once the account is gone, it can't be reached.
+      await BackupService.instance.deleteBackup();
+      await AuthFlow.instance.deleteAccount();
+    });
   }
 
   /// Runs log out or delete, then goes back to Welcome.
@@ -84,6 +89,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
   Future<void> _run(Future<void> Function() action) async {
     // Grab these first: once signed out, ClerkAuthBuilder swaps this
     // widget for the guest view, so `context` is gone when we navigate.
+    final l10n = AppLocalizations.of(context);
     final router = GoRouter.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
@@ -96,7 +102,13 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(describeAuthError(error).message)),
+          SnackBar(
+            content: Text(
+              error is BackupException
+                  ? l10n.profileDeleteBackupFailed
+                  : describeAuthError(error).message,
+            ),
+          ),
         );
     } finally {
       if (mounted) setState(() => _busy = false);

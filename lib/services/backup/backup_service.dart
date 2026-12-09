@@ -11,6 +11,7 @@ import '../focus/profile_bootstrap.dart';
 import '../focus/profile_events.dart';
 import '../focus/session_store.dart';
 import '../routines/routine_session_controller.dart';
+import '../auth/auth_service.dart';
 import 'backup_payload.dart';
 import 'supabase_connection.dart';
 
@@ -160,6 +161,29 @@ class BackupService {
     if (offer == null) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_dismissedKey, offer.time.toIso8601String());
+  }
+
+  /// Deletes this user's backup from Supabase. Called right before the
+  /// account is deleted, so nothing is left behind. Does nothing when
+  /// backup is turned off (no keys). Throws [BackupException] when the
+  /// backup couldn't be removed.
+  Future<void> deleteBackup() async {
+    if (!SupabaseConnection.instance.isConfigured) return;
+    await _checkCanUse();
+    try {
+      final auth = await AuthService.instance.state;
+      final userId = auth.user?.id;
+      if (userId == null) {
+        throw const BackupException(BackupProblem.notLoggedIn);
+      }
+      await _client.from(_table).delete().eq('user_id', userId);
+      clear();
+    } on BackupException {
+      rethrow;
+    } catch (error) {
+      debugPrint('Deleting the backup failed: $error');
+      throw BackupException(BackupProblem.failed, error);
+    }
   }
 
   SupabaseClient get _client => SupabaseConnection.instance.client;

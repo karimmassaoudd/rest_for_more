@@ -425,8 +425,14 @@ abstract class AppLocalizations {
   /// Text of the delete-account confirm dialog.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.'**
+  /// **'This permanently deletes your account and your backup. Your focus profiles, routines and history stay on this phone. This can\'t be undone.'**
   String get profileDeleteMessage;
+
+  /// Delete account stopped because the backup couldn't be removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account wasn\'t deleted: your backup couldn\'t be removed. Check your internet and try again.'**
+  String get profileDeleteBackupFailed;
 
   /// Profile row: backs up everything now.
   ///
