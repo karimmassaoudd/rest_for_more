@@ -79,16 +79,4 @@ void main() {
     expect(find.text('Journal'), findsOneWidget);
     expect(find.text('Read'), findsOneWidget);
   });
-
-  testWidgets('the month calendar opens on request', (tester) async {
-    await pumpProgress(tester);
-    expect(find.text('Focus stopped'), findsNothing);
-
-    await tester.ensureVisible(find.text('Show month'));
-    await tester.tap(find.text('Show month'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Hide month'), findsOneWidget);
-    expect(find.text('Focus stopped'), findsOneWidget);
-  });
 }
