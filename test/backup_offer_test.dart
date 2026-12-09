@@ -27,4 +27,20 @@ void main() {
       isTrue,
     );
   });
+
+  test('the automatic backup runs once a week', () {
+    final now = DateTime(2026, 12, 9, 12);
+    expect(BackupService.autoBackupDue(null, now), isTrue);
+    expect(
+      BackupService.autoBackupDue(
+        now.subtract(const Duration(days: 6, hours: 23)),
+        now,
+      ),
+      isFalse,
+    );
+    expect(
+      BackupService.autoBackupDue(now.subtract(const Duration(days: 7)), now),
+      isTrue,
+    );
+  });
 }

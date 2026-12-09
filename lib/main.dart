@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
 import 'services/backup/supabase_connection.dart';
+import 'services/backup/backup_service.dart';
 import 'services/auth/auth_service.dart';
 import 'services/focus/active_focus_profile.dart';
 import 'services/focus/focus_profile_icons.dart';
@@ -71,7 +72,7 @@ class _MyAppState extends State<MyApp> {
     ThemeController.instance,
   ]);
 
-  /// Coming back to the app also stops a ringing alarm.
+  /// Coming back to the app stops a ringing alarm and runs the weekly backup if it's due.
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -88,7 +89,11 @@ class _MyAppState extends State<MyApp> {
     );
 
     _lifecycle = AppLifecycleListener(
-      onResume: () => TimerNotificationService.instance.stopFocusAlarmIfOver(),
+      onResume: () {
+        unawaited(TimerNotificationService.instance.stopFocusAlarmIfOver());
+        // The weekly backup, for when the app stays open for days.
+        unawaited(BackupService.instance.autoBackupIfDue());
+      },
     );
   }
 

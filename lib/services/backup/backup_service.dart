@@ -65,6 +65,16 @@ class BackupService {
   /// The backup the user said "Not now" to, so it isn't offered again.
   static const _dismissedKey = 'restoreOfferDismissed';
 
+  /// How often the automatic backup runs.
+  static const autoBackupEvery = Duration(days: 7);
+
+  /// True when an automatic backup is due: never backed up, or the last
+  /// backup is [autoBackupEvery] old or older.
+  static bool autoBackupDue(DateTime? last, DateTime now) =>
+      last == null || now.difference(last) >= autoBackupEvery;
+
+  bool _autoRunning = false;
+
   /// Save-file keys that hold the user's own data.
   static const _dataKeys = [
     'morning',
@@ -94,8 +104,37 @@ class BackupService {
 
   /// Called when someone logs in (also at start when already logged in).
   Future<void> onLogin() async {
-    await refreshLastBackup();
+    if (!await refreshLastBackup()) return;
     await _checkRestoreOffer();
+    await autoBackupIfDue();
+  }
+
+  /// The weekly backup: runs quietly when logged in, the phone has data,
+  /// and the last backup is a week old or older. Called on login and when
+  /// the app comes back to the front. Never shows an error.
+  Future<void> autoBackupIfDue() async {
+    if (_autoRunning || !autoBackupDue(lastBackup.value, DateTime.now())) {
+      return;
+    }
+    _autoRunning = true;
+    try {
+      await _checkCanUse();
+      // Never replace a backup with an empty phone (e.g. after a reinstall).
+      if (!await phoneHasData()) return;
+      // Don't overwrite a backup the user said "Not now" to.
+      final last = lastBackup.value;
+      final prefs = await SharedPreferences.getInstance();
+      if (last != null &&
+          prefs.getString(_dismissedKey) == last.toIso8601String()) {
+        return;
+      }
+      await backUpNow();
+      if (kDebugMode) debugPrint('Automatic backup done');
+    } catch (error) {
+      if (kDebugMode) debugPrint('Automatic backup skipped: $error');
+    } finally {
+      _autoRunning = false;
+    }
   }
 
   /// Offers the backup when the phone has no data yet, a backup exists,
@@ -165,8 +204,8 @@ class BackupService {
   }
 
   /// Asks Supabase when the last backup was made (for "Last backup: …").
-  /// Does nothing when offline or logged out.
-  Future<void> refreshLastBackup() async {
+  /// Returns false when that couldn't be checked (offline, logged out).
+  Future<bool> refreshLastBackup() async {
     try {
       await _checkCanUse();
       final row = await _client.from(_table).select('updated_at').maybeSingle();
@@ -174,8 +213,10 @@ class BackupService {
       if (kDebugMode) {
         debugPrint('Last backup: ${lastBackup.value ?? 'none yet'}');
       }
+      return true;
     } catch (error) {
       debugPrint('Could not check the last backup: $error');
+      return false;
     }
   }
 
