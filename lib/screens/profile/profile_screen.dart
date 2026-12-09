@@ -158,7 +158,15 @@ class _SignedInProfileState extends State<_SignedInProfile> {
         ProfileSectionLabel(l10n.profileHelp),
         const ProfilePanel(child: ManualRow()),
         ProfileSectionLabel(l10n.profileYourData),
-        const ProfilePanel(child: BackupRow()),
+        const ProfilePanel(
+          child: Column(
+            children: [
+              BackupRow(),
+              Divider(height: 1, indent: 16, endIndent: 16),
+              LoadBackupRow(),
+            ],
+          ),
+        ),
         ProfileSectionLabel(l10n.profileAccount),
         ProfilePanel(
           child: Column(

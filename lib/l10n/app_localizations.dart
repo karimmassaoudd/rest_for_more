@@ -482,6 +482,66 @@ abstract class AppLocalizations {
   /// **'That didn\'t work. Check your internet and try again. Nothing on this phone was changed.'**
   String get backupFailed;
 
+  /// Profile row that loads the backup onto this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Load my backup'**
+  String get restoreRow;
+
+  /// Under the Load my backup row.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your saved routines, profiles and history back on this phone'**
+  String get restoreRowSubtitle;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Load your backup?'**
+  String get restoreConfirmTitle;
+
+  /// Confirm dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your routines, focus profiles and history on this phone will be replaced by your backup from {time}. Anything you changed after that is lost.'**
+  String restoreConfirmMessage(Object time);
+
+  /// Confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Load backup'**
+  String get restoreLoad;
+
+  /// Declines the offer after logging in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get restoreNotNow;
+
+  /// Snackbar after loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup is loaded'**
+  String get restoreDone;
+
+  /// Load tapped without a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a backup yet. Tap \"Back up my data\" first.'**
+  String get restoreNoBackup;
+
+  /// Offer after logging in on a phone without data.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get restoreOfferTitle;
+
+  /// Offer after logging in.
+  ///
+  /// In en, this message translates to:
+  /// **'We found a backup from {time} with your routines, focus profiles and history. Load it on this phone?'**
+  String restoreOfferMessage(Object time);
+
   /// Badge or snackbar for features that aren't built yet.
   ///
   /// In en, this message translates to:

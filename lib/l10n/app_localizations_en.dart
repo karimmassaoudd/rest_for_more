@@ -224,6 +224,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'That didn\'t work. Check your internet and try again. Nothing on this phone was changed.';
 
   @override
+  String get restoreRow => 'Load my backup';
+
+  @override
+  String get restoreRowSubtitle =>
+      'Puts your saved routines, profiles and history back on this phone';
+
+  @override
+  String get restoreConfirmTitle => 'Load your backup?';
+
+  @override
+  String restoreConfirmMessage(Object time) {
+    return 'Your routines, focus profiles and history on this phone will be replaced by your backup from $time. Anything you changed after that is lost.';
+  }
+
+  @override
+  String get restoreLoad => 'Load backup';
+
+  @override
+  String get restoreNotNow => 'Not now';
+
+  @override
+  String get restoreDone => 'Your backup is loaded';
+
+  @override
+  String get restoreNoBackup =>
+      'You don\'t have a backup yet. Tap \"Back up my data\" first.';
+
+  @override
+  String get restoreOfferTitle => 'Welcome back';
+
+  @override
+  String restoreOfferMessage(Object time) {
+    return 'We found a backup from $time with your routines, focus profiles and history. Load it on this phone?';
+  }
+
+  @override
   String get profileComingSoon => 'Coming soon';
 
   @override

@@ -223,6 +223,42 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dat lukte niet. Controleer je internet en probeer het opnieuw. Er is niets op deze telefoon veranderd.';
 
   @override
+  String get restoreRow => 'Mijn back-up terugzetten';
+
+  @override
+  String get restoreRowSubtitle =>
+      'Zet je opgeslagen routines, profielen en geschiedenis terug op deze telefoon';
+
+  @override
+  String get restoreConfirmTitle => 'Back-up terugzetten?';
+
+  @override
+  String restoreConfirmMessage(Object time) {
+    return 'Je routines, focusprofielen en geschiedenis op deze telefoon worden vervangen door je back-up van $time. Wat je daarna hebt veranderd, gaat verloren.';
+  }
+
+  @override
+  String get restoreLoad => 'Back-up terugzetten';
+
+  @override
+  String get restoreNotNow => 'Niet nu';
+
+  @override
+  String get restoreDone => 'Je back-up is teruggezet';
+
+  @override
+  String get restoreNoBackup =>
+      'Je hebt nog geen back-up. Tik eerst op \"Maak een back-up van mijn gegevens\".';
+
+  @override
+  String get restoreOfferTitle => 'Welkom terug';
+
+  @override
+  String restoreOfferMessage(Object time) {
+    return 'We hebben een back-up gevonden van $time met je routines, focusprofielen en geschiedenis. Wil je die op deze telefoon terugzetten?';
+  }
+
+  @override
   String get profileComingSoon => 'Binnenkort beschikbaar';
 
   @override

@@ -63,7 +63,7 @@ class SupabaseConnection {
       void onAuthChanged() {
         final signedIn = auth.isSignedIn;
         if (signedIn && !_wasSignedIn) {
-          unawaited(BackupService.instance.refreshLastBackup());
+          unawaited(BackupService.instance.onLogin());
         } else if (!signedIn && _wasSignedIn) {
           BackupService.instance.clear();
         }

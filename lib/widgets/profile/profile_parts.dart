@@ -5,6 +5,9 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../services/backup/backup_service.dart';
+import '../../services/backup/backup_payload.dart';
+import '../backup/backup_messages.dart';
+import '../common/confirm_dialog.dart';
 
 /// Profile page frame: centred title above a scrollable list.
 /// Same layout for signed-in and guest.
@@ -178,16 +181,6 @@ class _BackupRowState extends State<BackupRow> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// E.g. "8 Dec 2026, 22:45".
-  String _format(BuildContext context, DateTime time) {
-    final material = MaterialLocalizations.of(context);
-    final clock = material.formatTimeOfDay(
-      TimeOfDay.fromDateTime(time),
-      alwaysUse24HourFormat: true,
-    );
-    return '${material.formatMediumDate(time)}, $clock';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -213,7 +206,7 @@ class _BackupRowState extends State<BackupRow> {
         subtitle: Text(
           last == null
               ? l10n.profileLastBackup
-              : l10n.profileLastBackupAt(_format(context, last)),
+              : l10n.profileLastBackupAt(formatBackupTime(context, last)),
           style: AppFonts.manrope(size: 12, color: palette.muted),
         ),
         trailing: _busy
@@ -228,15 +221,88 @@ class _BackupRowState extends State<BackupRow> {
   }
 }
 
-/// The message for a backup or restore that didn't work.
-String backupProblemText(AppLocalizations l10n, BackupProblem problem) =>
-    switch (problem) {
-      BackupProblem.unavailable => l10n.backupUnavailable,
-      BackupProblem.notLoggedIn => l10n.backupNotLoggedIn,
-      BackupProblem.sessionRunning => l10n.backupSessionRunning,
-      BackupProblem.unreadable => l10n.backupUnreadable,
-      BackupProblem.failed => l10n.backupFailed,
-    };
+/// "Load my backup" row: downloads the backup, asks first, then replaces
+/// the data on this phone with it.
+class LoadBackupRow extends StatefulWidget {
+  const LoadBackupRow({super.key});
+
+  @override
+  State<LoadBackupRow> createState() => _LoadBackupRowState();
+}
+
+class _LoadBackupRowState extends State<LoadBackupRow> {
+  bool _busy = false;
+
+  Future<void> _load() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+
+    BackupPayload? backup;
+    var message = l10n.restoreNoBackup;
+    try {
+      backup = await BackupService.instance.download();
+    } on BackupException catch (error) {
+      message = backupProblemText(l10n, error.problem);
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (backup == null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+
+    final time = BackupService.instance.lastBackup.value;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.restoreConfirmTitle,
+      message: l10n.restoreConfirmMessage(
+        time == null ? '' : formatBackupTime(context, time),
+      ),
+      confirmLabel: l10n.restoreLoad,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _busy = true);
+    await applyBackup(context, backup);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return ListTile(
+      onTap: _busy ? null : _load,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(
+        Icons.cloud_download_outlined,
+        color: palette.muted,
+        size: 22,
+      ),
+      title: Text(
+        l10n.restoreRow,
+        style: AppFonts.manrope(
+          size: 15,
+          weight: FontWeight.w600,
+          color: palette.text,
+        ),
+      ),
+      subtitle: Text(
+        l10n.restoreRowSubtitle,
+        style: AppFonts.manrope(size: 12, color: palette.muted),
+      ),
+      trailing: _busy
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(Icons.chevron_right, color: palette.muted),
+    );
+  }
+}
 
 /// "How Rest For More works" row: reopens the onboarding tutorial as a
 /// manual. Done or back returns here; nothing else changes.

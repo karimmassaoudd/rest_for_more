@@ -1,6 +1,7 @@
 import 'package:app_blocker/app_blocker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/focus/focus_profile_meta.dart';
 import '../DataLayer/data_manager.dart' as data_manager;
@@ -54,6 +55,73 @@ class BackupService {
   /// When the backup in the cloud was made. Null when there is none, or
   /// nobody is logged in.
   final lastBackup = ValueNotifier<DateTime?>(null);
+
+  /// A backup to offer right after logging in on a phone without data.
+  /// The tab shell asks the user; null means there's nothing to ask.
+  final restoreOffer = ValueNotifier<({BackupPayload backup, DateTime time})?>(
+    null,
+  );
+
+  /// The backup the user said "Not now" to, so it isn't offered again.
+  static const _dismissedKey = 'restoreOfferDismissed';
+
+  /// Save-file keys that hold the user's own data.
+  static const _dataKeys = [
+    'morning',
+    'evening',
+    'focusSessions',
+    'routineHistory',
+  ];
+
+  /// True when the save file holds routines or history.
+  static bool saveFileHasData(Map<String, dynamic> saveFile) =>
+      _dataKeys.any((key) {
+        final value = saveFile[key];
+        return (value is List && value.isNotEmpty) ||
+            (value is Map && value.isNotEmpty);
+      });
+
+  /// True when this phone already has the user's own data: routines,
+  /// history, an own profile, or a profile with blocked apps.
+  Future<bool> phoneHasData() async {
+    if (saveFileHasData(await data_manager.loadAll())) return true;
+    final profiles = await AppBlocker.instance.getProfiles();
+    return profiles.any(
+      (profile) =>
+          profile.appIdentifiers.isNotEmpty || !metaFor(profile.id).isCore,
+    );
+  }
+
+  /// Called when someone logs in (also at start when already logged in).
+  Future<void> onLogin() async {
+    await refreshLastBackup();
+    await _checkRestoreOffer();
+  }
+
+  /// Offers the backup when the phone has no data yet, a backup exists,
+  /// and the user hasn't said "Not now" to that backup.
+  Future<void> _checkRestoreOffer() async {
+    try {
+      if (await phoneHasData()) return;
+      final backup = await download();
+      final time = lastBackup.value;
+      if (backup == null || time == null) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getString(_dismissedKey) == time.toIso8601String()) return;
+      restoreOffer.value = (backup: backup, time: time);
+    } catch (error) {
+      debugPrint('Could not check for a backup to load: $error');
+    }
+  }
+
+  /// "Not now": don't offer this backup again.
+  Future<void> dismissRestoreOffer() async {
+    final offer = restoreOffer.value;
+    restoreOffer.value = null;
+    if (offer == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_dismissedKey, offer.time.toIso8601String());
+  }
 
   SupabaseClient get _client => SupabaseConnection.instance.client;
 
@@ -112,7 +180,10 @@ class BackupService {
   }
 
   /// Called on log out.
-  void clear() => lastBackup.value = null;
+  void clear() {
+    lastBackup.value = null;
+    restoreOffer.value = null;
+  }
 
   /// Downloads the backup, or null when there is none yet.
   Future<BackupPayload?> download() async {
