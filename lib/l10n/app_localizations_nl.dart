@@ -192,7 +192,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get profileDeleteBackupFailed =>
-      'Je account is niet verwijderd: je back-up kon niet worden verwijderd. Controleer je internet en probeer het opnieuw.';
+      'Je account is niet verwijderd. Controleer je internet en probeer het opnieuw.';
 
   @override
   String get profileBackup => 'Maak een back-up van mijn gegevens';

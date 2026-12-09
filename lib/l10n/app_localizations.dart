@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// Delete account stopped because the backup couldn't be removed.
   ///
   /// In en, this message translates to:
-  /// **'Your account wasn\'t deleted: your backup couldn\'t be removed. Check your internet and try again.'**
+  /// **'Your account wasn\'t deleted. Check your internet and try again.'**
   String get profileDeleteBackupFailed;
 
   /// Profile row: backs up everything now.

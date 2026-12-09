@@ -258,9 +258,9 @@ class AuthFlow {
     }
   }
 
-  /// Deletes the Clerk user.
-  /// Needs "Allow users to delete their account" on in the Clerk dashboard.
-  /// Once there is a database, the user's rows must be deleted here too.
+  /// Don't use: clerk_auth's deleteUser() clears the login before sending
+  /// the request, so Clerk answers 401 and nothing is deleted. Account
+  /// deletion goes through BackupService.deleteAccountOnServer() instead.
   Future<void> deleteAccount() async {
     final auth = await _auth();
     await auth.deleteUser();

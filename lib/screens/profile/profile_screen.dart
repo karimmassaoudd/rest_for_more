@@ -78,9 +78,10 @@ class _SignedInProfileState extends State<_SignedInProfile> {
     );
     if (!confirmed || !mounted) return;
     await _run(() async {
-      // First the backup: once the account is gone, it can't be reached.
-      await BackupService.instance.deleteBackup();
-      await AuthFlow.instance.deleteAccount();
+      // The server deletes the account and the backup together.
+      await BackupService.instance.deleteAccountOnServer();
+      // The account is gone: end the session on this phone too.
+      await AuthFlow.instance.signOut();
     });
   }
 

@@ -67,7 +67,7 @@
   "profileDelete": "Account verwijderen",
   "profileDeleteTitle": "Je account verwijderen?",
   "profileDeleteMessage": "Hiermee verwijder je je account en je back-up permanent. Je focusprofielen, routines en geschiedenis blijven op deze telefoon. Dit kan niet ongedaan worden gemaakt.",
-  "profileDeleteBackupFailed": "Je account is niet verwijderd: je back-up kon niet worden verwijderd. Controleer je internet en probeer het opnieuw.",
+  "profileDeleteBackupFailed": "Je account is niet verwijderd. Controleer je internet en probeer het opnieuw.",
   "profileBackup": "Maak een back-up van mijn gegevens",
   "profileLastBackup": "Laatste back-up: nooit",
     "profileLastBackupAt": "Laatste back-up: {time}",

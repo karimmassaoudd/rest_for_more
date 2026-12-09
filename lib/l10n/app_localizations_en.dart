@@ -192,7 +192,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteBackupFailed =>
-      'Your account wasn\'t deleted: your backup couldn\'t be removed. Check your internet and try again.';
+      'Your account wasn\'t deleted. Check your internet and try again.';
 
   @override
   String get profileBackup => 'Back up my data';

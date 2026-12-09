@@ -94,4 +94,7 @@ class SupabaseConnection {
 
   /// True when someone is logged in; false for guests.
   Future<bool> hasLogin() async => await _clerkToken() != null;
+
+  /// The logged-in user's Clerk session token, or null for guests.
+  Future<String?> sessionToken() => _clerkToken();
 }

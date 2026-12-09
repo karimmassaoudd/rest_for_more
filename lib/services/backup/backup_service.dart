@@ -11,7 +11,6 @@ import '../focus/profile_bootstrap.dart';
 import '../focus/profile_events.dart';
 import '../focus/session_store.dart';
 import '../routines/routine_session_controller.dart';
-import '../auth/auth_service.dart';
 import 'backup_payload.dart';
 import 'supabase_connection.dart';
 
@@ -163,25 +162,28 @@ class BackupService {
     await prefs.setString(_dismissedKey, offer.time.toIso8601String());
   }
 
-  /// Deletes this user's backup from Supabase. Called right before the
-  /// account is deleted, so nothing is left behind. Does nothing when
-  /// backup is turned off (no keys). Throws [BackupException] when the
-  /// backup couldn't be removed.
-  Future<void> deleteBackup() async {
-    if (!SupabaseConnection.instance.isConfigured) return;
+  /// Deletes the Clerk account and the backup together on the server
+  /// (Supabase Edge Function "delete-account"). Throws [BackupException]
+  /// when that didn't work; then nothing is deleted on this phone.
+  Future<void> deleteAccountOnServer() async {
     await _checkCanUse();
+    final token = await SupabaseConnection.instance.sessionToken();
+    if (token == null) {
+      throw const BackupException(BackupProblem.notLoggedIn);
+    }
     try {
-      final auth = await AuthService.instance.state;
-      final userId = auth.user?.id;
-      if (userId == null) {
-        throw const BackupException(BackupProblem.notLoggedIn);
+      final response = await _client.functions.invoke(
+        'delete-account',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.status != 200) {
+        throw BackupException(BackupProblem.failed, response.data);
       }
-      await _client.from(_table).delete().eq('user_id', userId);
       clear();
     } on BackupException {
       rethrow;
     } catch (error) {
-      debugPrint('Deleting the backup failed: $error');
+      debugPrint('Deleting the account failed: $error');
       throw BackupException(BackupProblem.failed, error);
     }
   }

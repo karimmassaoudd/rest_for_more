@@ -121,7 +121,7 @@
   "@profileDeleteTitle": { "description": "Title of the delete-account confirm dialog." },
   "profileDeleteMessage": "This permanently deletes your account and your backup. Your focus profiles, routines and history stay on this phone. This can't be undone.",
   "@profileDeleteMessage": { "description": "Text of the delete-account confirm dialog." },
-  "profileDeleteBackupFailed": "Your account wasn't deleted: your backup couldn't be removed. Check your internet and try again.",
+  "profileDeleteBackupFailed": "Your account wasn't deleted. Check your internet and try again.",
   "@profileDeleteBackupFailed": { "description": "Delete account stopped because the backup couldn't be removed." },
   "profileBackup": "Back up my data",
   "@profileBackup": { "description": "Profile row: backs up everything now." },
