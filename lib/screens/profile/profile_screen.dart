@@ -8,7 +8,6 @@ import '../../services/auth/auth_errors.dart';
 import '../../services/auth/auth_flow.dart';
 import '../../services/onboarding/welcome_choice_store.dart';
 import '../../services/backup/backup_service.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/auth/clerk_gate.dart';
@@ -193,7 +192,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
               ProfileActionRow(
                 label: l10n.profileDelete,
                 icon: Icons.delete_outline,
-                color: AppColors.error,
+                color: palette.error,
                 onTap: _busy ? null : _deleteAccount,
               ),
             ],
