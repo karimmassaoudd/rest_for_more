@@ -7,18 +7,10 @@ Progress page.
 ## Run it
 
 1. Install Flutter (Dart SDK 3.13+) and run `flutter pub get`.
-2. Create `clerk.json` in the project root. **Never commit it.**
-   ```json
-   {
-     "CLERK_PUBLISHABLE_KEY": "pk_test_...",
-     "GOOGLE_SERVER_CLIENT_ID": "....apps.googleusercontent.com",
-     "SUPABASE_URL": "https://....supabase.co",
-     "SUPABASE_ANON_KEY": "sb_publishable_..."
-   }
-   ```
+2. Copy `env.example.json` to `env.json` in the project root and fill in the values. **Never commit `env.json`.**
    Ask the team for the values. Without the two Supabase keys the app
    still works; only backup is off.
-3. `flutter run --dart-define-from-file=clerk.json`
+3. `flutter run --dart-define-from-file=env.json`
    (or the "Rest For More" launch configuration in VS Code).
 
 ## Before a pull request

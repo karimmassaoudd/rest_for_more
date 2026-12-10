@@ -48,7 +48,9 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Clerk keys (per developer / environment)
+# App keys (per developer). Copy env.example.json to env.json.
+env.json
+# Old name, kept so it's never committed again
 clerk.json
 
 # Save file when the app runs on Windows (data_saver.dart)

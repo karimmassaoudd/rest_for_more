@@ -29,7 +29,7 @@ Future<void> main() async {
   if (clerkPublishableKey.isEmpty) {
     throw StateError(
       'Missing CLERK_PUBLISHABLE_KEY. '
-      'Run with --dart-define-from-file=clerk.json',
+      'Run with --dart-define-from-file=env.json',
     );
   }
 
