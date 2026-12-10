@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:app_blocker/app_blocker.dart';
+import 'package:flutter/material.dart';
 
 void main() => runApp(const AppBlockerExampleApp());
 

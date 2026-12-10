@@ -6,8 +6,8 @@ import '../../services/focus/focus_profile_icons.dart';
 import '../../services/focus/profile_events.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
-import '../../widgets/focus/profile_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/focus/profile_dialog.dart';
 
 /// All focus profiles, opened from Settings → Edit profiles.
 ///

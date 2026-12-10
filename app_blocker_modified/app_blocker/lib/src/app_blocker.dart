@@ -1,9 +1,9 @@
 import 'app_blocker_platform_interface.dart';
 import 'models/app_info.dart';
 import 'models/block_event.dart';
+import 'models/block_screen_config.dart';
 import 'models/block_status.dart';
 import 'models/blocker_capabilities.dart';
-import 'models/block_screen_config.dart';
 import 'models/permission_status.dart';
 import 'models/profile.dart';
 import 'models/schedule.dart';

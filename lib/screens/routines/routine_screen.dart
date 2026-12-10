@@ -11,6 +11,7 @@ import '../../services/routines/routine_steps_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 import '../../widgets/routines/active_routine_card.dart';
 import '../../widgets/routines/blocked_until_note.dart';
 import '../../widgets/routines/bottom_action_dock.dart';
@@ -123,9 +124,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load routine steps: $error')),
-      );
+      showMessage(context, 'Could not load routine steps: $error');
     }
   }
 
@@ -201,9 +200,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
       await _saveProgress();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save routine progress.')),
-      );
+      showMessage(context, 'Could not save routine progress.');
     }
   }
 
@@ -213,12 +210,9 @@ class _RoutineScreenState extends State<RoutineScreen> {
   /// The button at the bottom: opens the first open step.
   Future<void> _startRoutineFlow() async {
     if (!_steps.any((step) => !step.isCompleted)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Your ${routineName(widget.period).toLowerCase()} routine is complete.',
-          ),
-        ),
+      showMessage(
+        context,
+        'Your ${routineName(widget.period).toLowerCase()} routine is complete.',
       );
       return;
     }

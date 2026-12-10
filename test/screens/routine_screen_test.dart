@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
 import 'package:flutter_application_rest_for_more/screens/routines/routine_screen.dart';
 import 'package:flutter_application_rest_for_more/services/routines/routine_progress_storage.dart';
@@ -8,6 +7,7 @@ import 'package:flutter_application_rest_for_more/services/routines/routine_step
 import 'package:flutter_application_rest_for_more/theme/app_theme.dart';
 import 'package:flutter_application_rest_for_more/widgets/routines/completion_banner.dart';
 import 'package:flutter_application_rest_for_more/widgets/routines/routine_item_card.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -1,4 +1,5 @@
-//here will the data be collected and fuctions called upon to save and load data, saved data function will be present in the data saver class and will be called upon by the data manager to save the data to a local file for now
+// The one place the app loads and saves data. It passes the work to
+// data_saver.dart, which writes LocalSaveFile.json.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';

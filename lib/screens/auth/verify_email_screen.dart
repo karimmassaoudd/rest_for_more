@@ -10,6 +10,7 @@ import '../../services/onboarding/welcome_choice_store.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/auth/auth_widgets.dart';
+import '../../widgets/common/show_message.dart';
 
 // Re-exported so files that import this screen (e.g. router.dart)
 // still get VerifyArgs without an extra import.
@@ -126,11 +127,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       _code.clear();
       _startCooldown();
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('New code sent to ${widget.args.email}')),
-        );
+      showMessage(context, 'New code sent to ${widget.args.email}');
     } catch (error) {
       if (!mounted) return;
       setState(() => _generalError = describeAuthError(error).message);

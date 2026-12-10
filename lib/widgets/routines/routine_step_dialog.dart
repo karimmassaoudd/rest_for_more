@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/routines/routine_step.dart';
-import '../../models/routines/routine_time.dart';
 import '../../models/routines/routine_step_icon.dart';
+import '../../models/routines/routine_time.dart';
 import '../common/icon_picker_dialog.dart';
 
 /// Shows the add/edit step box in the middle of the screen, like "Enter

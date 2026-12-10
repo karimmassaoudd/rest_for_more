@@ -4,7 +4,7 @@ import 'package:flutter_application_rest_for_more/widgets/focus/no_apps_dialog.d
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'helpers/fake_app_blocker.dart';
+import '../helpers/fake_app_blocker.dart';
 
 /// "No apps blocked yet": shown before a session or routine whose profile
 /// doesn't block any apps.

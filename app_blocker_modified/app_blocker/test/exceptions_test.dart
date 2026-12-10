@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:app_blocker/app_blocker.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // =========================================================================

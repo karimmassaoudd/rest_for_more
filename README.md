@@ -28,7 +28,7 @@ Progress page.
 ## Where data lives
 
 - **On the phone:** `LocalSaveFile.json` (routines, history, icons) via
-  `lib/services/DataLayer/data_manager.dart`; focus profiles in the
+  `lib/services/data_layer/data_manager.dart`; focus profiles in the
   app_blocker plugin.
 - **Login:** Clerk.
 - **Backup:** Supabase, one row per user. Setup: `supabase/setup.sql` and
