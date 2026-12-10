@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/auth_service.dart';
 import 'backup_service.dart';
 
-/// Read from clerk.json: flutter run --dart-define-from-file=clerk.json
+/// Read from env.json: flutter run --dart-define-from-file=env.json
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 
 /// The publishable (anon) key. Never the secret / service_role key.
@@ -29,7 +29,7 @@ class SupabaseConnection {
   /// For noticing the moment someone logs in.
   bool _wasSignedIn = false;
 
-  /// Both keys are in clerk.json.
+  /// Both keys are in env.json.
   bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   /// Supabase has started and can be used.
@@ -40,7 +40,7 @@ class SupabaseConnection {
   Future<void> start() async {
     if (_ready) return;
     if (!isConfigured) {
-      debugPrint('Supabase keys missing in clerk.json: backup is off.');
+      debugPrint('Supabase keys missing in env.json: backup is off.');
       return;
     }
     try {

@@ -5,9 +5,7 @@
       "name": "Rest For More",
       "request": "launch",
       "type": "dart",
-      "args": [
-        "--dart-define-from-file=clerk.json"
-      ]
+      "args": ["--dart-define-from-file=env.json"]
     },
     {
       "name": "Flutter (lib\\main.dart)",
