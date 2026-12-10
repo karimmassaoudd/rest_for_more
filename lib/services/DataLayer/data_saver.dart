@@ -139,6 +139,26 @@ Future<void> saveScheduleTime(
 }) => saveValue(_scheduleTimeKey(period), time, directory: directory);
 
 // ------------------------------------------------------------------
+// The whole file at once (backup and restore)
+// ------------------------------------------------------------------
+
+/// Everything in the save file.
+Future<Map<String, dynamic>> loadAll({Directory? directory}) async {
+  await _lastWrite;
+  return _readSaveData(await _saveFile(directory));
+}
+
+/// Replaces the whole save file, e.g. with a restored backup.
+Future<void> replaceAll(Map<String, dynamic> saveData, {Directory? directory}) {
+  final write = _lastWrite.then((_) async {
+    await _writeSaveData(await _saveFile(directory), saveData);
+    saveCount.value++;
+  });
+  _lastWrite = write.then((_) {}, onError: (Object _) {});
+  return write;
+}
+
+// ------------------------------------------------------------------
 // Reading and writing the file
 // ------------------------------------------------------------------
 

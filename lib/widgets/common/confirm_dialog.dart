@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
-
 /// Shows a Cancel / [confirmLabel] dialog. Returns true only if the user
 /// confirms; tapping outside or Cancel returns false.
 ///
@@ -28,8 +26,8 @@ Future<bool> showConfirmDialog(
         ElevatedButton(
           style: destructive
               ? ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: AppColors.buttonText,
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: Theme.of(context).colorScheme.onError,
                 )
               : null,
           onPressed: () => Navigator.of(context).pop(true),

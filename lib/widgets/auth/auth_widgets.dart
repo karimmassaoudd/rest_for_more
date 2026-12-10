@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 // Re-exported so screens that import this file also get CodeInput.
@@ -369,7 +368,7 @@ class AuthErrorText extends StatelessWidget {
       child: Text(
         message,
         textAlign: TextAlign.start,
-        style: AppFonts.manrope(size: 12, color: AppColors.error),
+        style: AppFonts.manrope(size: 12, color: context.palette.error),
       ),
     );
   }

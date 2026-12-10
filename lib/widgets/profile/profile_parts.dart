@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
+import '../../services/backup/backup_service.dart';
+import '../../services/backup/backup_payload.dart';
+import '../backup/backup_messages.dart';
+import '../common/confirm_dialog.dart';
 
 /// Profile page frame: centred title above a scrollable list.
 /// Same layout for signed-in and guest.
@@ -148,25 +152,137 @@ class ProfileActionRow extends StatelessWidget {
   }
 }
 
-/// "Back up my data" row. Not built yet: shown with a "Coming soon" chip
-/// and does nothing.
-class BackupRow extends StatelessWidget {
+/// "Back up my data" row: uploads everything now and shows when the last
+/// backup was made. Only on the logged-in profile.
+class BackupRow extends StatefulWidget {
   const BackupRow({super.key});
+
+  @override
+  State<BackupRow> createState() => _BackupRowState();
+}
+
+class _BackupRowState extends State<BackupRow> {
+  bool _busy = false;
+
+  Future<void> _backUp() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    String message;
+    try {
+      await BackupService.instance.backUpNow();
+      message = l10n.profileBackupDone;
+    } on BackupException catch (error) {
+      message = backupProblemText(l10n, error.problem);
+    }
+    if (mounted) setState(() => _busy = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return ValueListenableBuilder<DateTime?>(
+      valueListenable: BackupService.instance.lastBackup,
+      builder: (context, last, _) => ListTile(
+        onTap: _busy ? null : _backUp,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        leading: Icon(
+          Icons.cloud_upload_outlined,
+          color: palette.muted,
+          size: 22,
+        ),
+        title: Text(
+          l10n.profileBackup,
+          style: AppFonts.manrope(
+            size: 15,
+            weight: FontWeight.w600,
+            color: palette.text,
+          ),
+        ),
+        subtitle: Text(
+          last == null
+              ? l10n.profileLastBackup
+              : l10n.profileLastBackupAt(formatBackupTime(context, last)),
+          style: AppFonts.manrope(size: 12, color: palette.muted),
+        ),
+        trailing: _busy
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(Icons.chevron_right, color: palette.muted),
+      ),
+    );
+  }
+}
+
+/// "Load my backup" row: downloads the backup, asks first, then replaces
+/// the data on this phone with it.
+class LoadBackupRow extends StatefulWidget {
+  const LoadBackupRow({super.key});
+
+  @override
+  State<LoadBackupRow> createState() => _LoadBackupRowState();
+}
+
+class _LoadBackupRowState extends State<LoadBackupRow> {
+  bool _busy = false;
+
+  Future<void> _load() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+
+    BackupPayload? backup;
+    var message = l10n.restoreNoBackup;
+    try {
+      backup = await BackupService.instance.download();
+    } on BackupException catch (error) {
+      message = backupProblemText(l10n, error.problem);
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (backup == null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+
+    final time = BackupService.instance.lastBackup.value;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.restoreConfirmTitle,
+      message: l10n.restoreConfirmMessage(
+        time == null ? '' : formatBackupTime(context, time),
+      ),
+      confirmLabel: l10n.restoreLoad,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _busy = true);
+    await applyBackup(context, backup);
+    if (mounted) setState(() => _busy = false);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
     return ListTile(
-      enabled: false,
+      onTap: _busy ? null : _load,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: Icon(
-        Icons.cloud_upload_outlined,
+        Icons.cloud_download_outlined,
         color: palette.muted,
         size: 22,
       ),
       title: Text(
-        l10n.profileBackup,
+        l10n.restoreRow,
         style: AppFonts.manrope(
           size: 15,
           weight: FontWeight.w600,
@@ -174,10 +290,16 @@ class BackupRow extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        l10n.profileLastBackup,
+        l10n.restoreRowSubtitle,
         style: AppFonts.manrope(size: 12, color: palette.muted),
       ),
-      trailing: const ComingSoonChip(),
+      trailing: _busy
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(Icons.chevron_right, color: palette.muted),
     );
   }
 }

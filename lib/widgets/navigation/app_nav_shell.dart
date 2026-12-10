@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../backup/restore_offer_listener.dart';
 import 'app_bottom_nav_bar.dart';
 
 /// The frame around the four main tabs: the current tab's page with the
@@ -24,7 +25,7 @@ class AppNavShell extends StatelessWidget {
     return Scaffold(
       // Lets the page show through the cut-out above the nav bar's curve.
       extendBody: true,
-      body: navigationShell,
+      body: RestoreOfferListener(child: navigationShell),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: navigationShell.currentIndex,
         onTap: _onNavigationTap,

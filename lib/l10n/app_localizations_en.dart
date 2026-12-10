@@ -188,13 +188,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteMessage =>
-      'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.';
+      'This permanently deletes your account and your backup. Your focus profiles, routines and history stay on this phone. This can\'t be undone.';
+
+  @override
+  String get profileDeleteBackupFailed =>
+      'Your account wasn\'t deleted. Check your internet and try again.';
 
   @override
   String get profileBackup => 'Back up my data';
 
   @override
   String get profileLastBackup => 'Last backup: never';
+
+  @override
+  String profileLastBackupAt(Object time) {
+    return 'Last backup: $time';
+  }
+
+  @override
+  String get profileBackupDone => 'Backup done';
+
+  @override
+  String get backupUnavailable =>
+      'Backup isn\'t available right now. Check your internet and restart the app.';
+
+  @override
+  String get backupNotLoggedIn => 'Log in to back up your data.';
+
+  @override
+  String get backupSessionRunning =>
+      'Stop your focus session or routine first.';
+
+  @override
+  String get backupUnreadable =>
+      'This backup can\'t be read. Update the app and try again.';
+
+  @override
+  String get backupFailed =>
+      'That didn\'t work. Check your internet and try again. Nothing on this phone was changed.';
+
+  @override
+  String get restoreRow => 'Load my backup';
+
+  @override
+  String get restoreRowSubtitle =>
+      'Puts your saved routines, profiles and history back on this phone';
+
+  @override
+  String get restoreConfirmTitle => 'Load your backup?';
+
+  @override
+  String restoreConfirmMessage(Object time) {
+    return 'Your routines, focus profiles and history on this phone will be replaced by your backup from $time. Anything you changed after that is lost.';
+  }
+
+  @override
+  String get restoreLoad => 'Load backup';
+
+  @override
+  String get restoreNotNow => 'Not now';
+
+  @override
+  String get restoreDone => 'Your backup is loaded';
+
+  @override
+  String get restoreNoBackup =>
+      'You don\'t have a backup yet. Tap \"Back up my data\" first.';
+
+  @override
+  String get restoreOfferTitle => 'Welcome back';
+
+  @override
+  String restoreOfferMessage(Object time) {
+    return 'We found a backup from $time with your routines, focus profiles and history. Load it on this phone?';
+  }
 
   @override
   String get profileComingSoon => 'Coming soon';

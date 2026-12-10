@@ -425,10 +425,16 @@ abstract class AppLocalizations {
   /// Text of the delete-account confirm dialog.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your account. Your focus profiles, routines and history stay on this phone. This can\'t be undone.'**
+  /// **'This permanently deletes your account and your backup. Your focus profiles, routines and history stay on this phone. This can\'t be undone.'**
   String get profileDeleteMessage;
 
-  /// Profile backup button (not built yet).
+  /// Delete account stopped because the backup couldn't be removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account wasn\'t deleted. Check your internet and try again.'**
+  String get profileDeleteBackupFailed;
+
+  /// Profile row: backs up everything now.
   ///
   /// In en, this message translates to:
   /// **'Back up my data'**
@@ -439,6 +445,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last backup: never'**
   String get profileLastBackup;
+
+  /// Shown under the backup button.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {time}'**
+  String profileLastBackupAt(Object time);
+
+  /// Snackbar after a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup done'**
+  String get profileBackupDone;
+
+  /// Supabase didn't start.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup isn\'t available right now. Check your internet and restart the app.'**
+  String get backupUnavailable;
+
+  /// Backup without a login.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to back up your data.'**
+  String get backupNotLoggedIn;
+
+  /// Restore while a session runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop your focus session or routine first.'**
+  String get backupSessionRunning;
+
+  /// Damaged or newer backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup can\'t be read. Update the app and try again.'**
+  String get backupUnreadable;
+
+  /// Backup or restore failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Check your internet and try again. Nothing on this phone was changed.'**
+  String get backupFailed;
+
+  /// Profile row that loads the backup onto this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Load my backup'**
+  String get restoreRow;
+
+  /// Under the Load my backup row.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your saved routines, profiles and history back on this phone'**
+  String get restoreRowSubtitle;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Load your backup?'**
+  String get restoreConfirmTitle;
+
+  /// Confirm dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your routines, focus profiles and history on this phone will be replaced by your backup from {time}. Anything you changed after that is lost.'**
+  String restoreConfirmMessage(Object time);
+
+  /// Confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Load backup'**
+  String get restoreLoad;
+
+  /// Declines the offer after logging in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get restoreNotNow;
+
+  /// Snackbar after loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup is loaded'**
+  String get restoreDone;
+
+  /// Load tapped without a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a backup yet. Tap \"Back up my data\" first.'**
+  String get restoreNoBackup;
+
+  /// Offer after logging in on a phone without data.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get restoreOfferTitle;
+
+  /// Offer after logging in.
+  ///
+  /// In en, this message translates to:
+  /// **'We found a backup from {time} with your routines, focus profiles and history. Load it on this phone?'**
+  String restoreOfferMessage(Object time);
 
   /// Badge or snackbar for features that aren't built yet.
   ///

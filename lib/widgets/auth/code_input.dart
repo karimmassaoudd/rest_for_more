@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 
@@ -99,7 +98,7 @@ class _CodeInputState extends State<CodeInput> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: widget.hasError
-                          ? AppColors.error
+                          ? palette.error
                           : active
                           ? palette.accent
                           : palette.border,

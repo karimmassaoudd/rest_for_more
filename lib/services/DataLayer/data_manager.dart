@@ -60,3 +60,13 @@ Future<void> updateValue(
 /// Changes after every save to the save file. Listen to it to reload
 /// a screen when its data may have changed.
 ValueListenable<int> get saveFileChanges => data_saver.saveCount;
+
+/// The whole save file, for the backup.
+Future<Map<String, dynamic>> loadAll({Directory? directory}) =>
+    data_saver.loadAll(directory: directory);
+
+/// Replaces the whole save file (restoring a backup).
+Future<void> replaceAll(
+  Map<String, dynamic> saveData, {
+  Directory? directory,
+}) => data_saver.replaceAll(saveData, directory: directory);

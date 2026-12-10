@@ -32,6 +32,12 @@ class AlwaysAvailableAppsStore {
     await _saveMap(map);
   }
 
+  /// Every profile's list, for the backup.
+  Future<Map<String, List<String>>> getAll() => _loadMap();
+
+  /// Replaces all lists, e.g. with a restored backup.
+  Future<void> replaceAll(Map<String, List<String>> map) => _saveMap(map);
+
   /// An unreadable value (e.g. from an older app version) counts as empty.
   Future<Map<String, List<String>>> _loadMap() async {
     try {

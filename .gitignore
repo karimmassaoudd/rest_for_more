@@ -50,4 +50,7 @@ app.*.map.json
 
 # Clerk keys (per developer / environment)
 clerk.json
-Data/LocalSaveFile.js
+
+# Save file when the app runs on Windows (data_saver.dart)
+Data/LocalSaveFile.json
+Data/LocalSaveFile.json.*
