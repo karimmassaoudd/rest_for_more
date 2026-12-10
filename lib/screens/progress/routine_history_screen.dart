@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/progress/progress_overview.dart';
-import '../../services/DataLayer/data_manager.dart' as data_manager;
+import '../../services/data_layer/data_manager.dart' as data_manager;
 import '../../services/focus/focus_progress_repository.dart';
 import '../../services/focus/installed_apps_service.dart';
 import '../../services/routines/routine_progress_storage.dart';

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/app_icons.dart';
 import '../../models/focus/focus_profile_meta.dart';
-import '../DataLayer/data_manager.dart' as data_manager;
+import '../data_layer/data_manager.dart' as data_manager;
 
 /// The icon the user picked for each focus profile, kept in the save file
 /// under [saveKey] as profile id → icon key. The app_blocker plugin doesn't

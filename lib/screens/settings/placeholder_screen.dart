@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Temporary "coming soon" page for features that aren't built yet.
 ///
-/// Used in router.dart for the 14-day plan and the Progress tab.
-/// Delete it once those screens exist.
+/// Used in router.dart for the 14-day plan.
+/// Delete it once that screen exists.
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({super.key, required this.title});
 

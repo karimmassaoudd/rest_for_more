@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/focus/focus_session_record.dart';
-import '../DataLayer/data_manager.dart' as data_manager;
+import '../data_layer/data_manager.dart' as data_manager;
 
 /// The focus session history: one entry per finished session, kept in the
 /// app's save file (LocalSaveFile.json) under [saveKey].

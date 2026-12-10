@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/routines/routine_step.dart';
-import '../DataLayer/data_manager.dart' as data_manager;
+import '../data_layer/data_manager.dart' as data_manager;
 
 /// Remembers which routine steps the user ticked off today, separately for
 /// the morning and the evening routine, and keeps one history record per day.

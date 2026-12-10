@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/focus/focus_profile_meta.dart';
-import '../DataLayer/data_manager.dart' as data_manager;
+import '../data_layer/data_manager.dart' as data_manager;
 import '../focus/always_available_apps_store.dart';
 import '../focus/focus_profile_icons.dart';
 import '../focus/profile_bootstrap.dart';
