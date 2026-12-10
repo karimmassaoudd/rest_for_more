@@ -12,6 +12,7 @@ import '../../widgets/onboarding/onboarding_progress.dart';
 const _blockImage = 'assets/images/onboarding_apps_examples.png';
 const _timerImage = 'assets/images/onboarding_timerpage_example.png';
 const _routineImage = 'assets/images/onboarding_cards_example.png';
+const _routineDarkImage = 'assets/images/onboarding_cards_example_dark.png';
 
 // Where the arrow goes when there is nothing to pop back to: the screen
 // before the tutorial in onboarding (questions_screen.dart). Set this to
@@ -141,6 +142,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
             const SizedBox(width: 8),
             _AssetImage(
               path: _routineImage,
+              darkPath: _routineDarkImage,
               maxWidthFactor: 0.63,
               heightFactor: 0.45,
               fallback: _RoutineCards(
@@ -789,9 +791,13 @@ class _AssetImage extends StatelessWidget {
     required this.heightFactor,
     required this.fallback,
     this.maxWidthFactor,
+    this.darkPath,
   });
 
   final String path;
+
+  /// Used instead of [path] in dark mode, when given.
+  final String? darkPath;
   final double heightFactor;
   final double? maxWidthFactor;
   final Widget fallback;
@@ -801,8 +807,9 @@ class _AssetImage extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final height = size.height * heightFactor;
     final maxFactor = maxWidthFactor;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final image = Image.asset(
-      path,
+      isDark ? darkPath ?? path : path,
       height: height,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,

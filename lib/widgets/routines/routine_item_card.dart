@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../models/routines/routine_step.dart';
+import '../../models/routines/routine_time.dart';
+import '../../models/routines/routine_step_icon.dart';
 import '../../theme/app_colors.dart';
 
-/// One activity in the routine list: time, an icon picked from the title,
+/// One activity in the routine list: time, its icon,
 /// name and duration, and a to-do circle on the right.
 ///
 /// Tap opens the activity. Tapping the circle or swiping either way ticks
@@ -33,27 +35,6 @@ class RoutineItemCard extends StatelessWidget {
 
   /// Swipe (or the screen-reader action): tick or untick the step.
   final VoidCallback onToggle;
-
-  /// Picks an icon from words in the title ("shower", "journal", …).
-  IconData _iconForStep() {
-    final title = step.title.toLowerCase();
-    if (title.contains('water') ||
-        title.contains('matcha') ||
-        title.contains('chamomile')) {
-      return Icons.local_drink_outlined;
-    }
-    if (title.contains('shower')) return Icons.shower_outlined;
-    if (title.contains('breath') || title.contains('stretch')) {
-      return Icons.self_improvement_outlined;
-    }
-    if (title.contains('journal')) return Icons.edit_note_rounded;
-    if (title.contains('phone') || title.contains('screen')) {
-      return Icons.phone_iphone_rounded;
-    }
-    if (title.contains('priority')) return Icons.checklist_rounded;
-    if (title.contains('skincare')) return Icons.spa_outlined;
-    return Icons.circle_outlined;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +104,7 @@ class RoutineItemCard extends StatelessWidget {
                     SizedBox(
                       width: 52,
                       child: Text(
-                        step.time.replaceAll(' AM', '').replaceAll(' PM', ''),
+                        formatTime24h(parseRoutineTime(step.time)),
                         style: TextStyle(
                           color: completed ? palette.muted : palette.text,
                           fontSize: 10.5,
@@ -133,7 +114,7 @@ class RoutineItemCard extends StatelessWidget {
                     ),
                     // A plain icon, like the profile tiles on Home.
                     Icon(
-                      _iconForStep(),
+                      iconForStep(step),
                       key: Key('routine-step-icon-$index'),
                       size: 26,
                       color: completed ? palette.muted : palette.accent,

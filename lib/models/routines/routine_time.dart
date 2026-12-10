@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'routine_step.dart';
+
 const defaultRoutineRiseTime = '07:00';
 const defaultRoutineSleepTime = '22:30';
 
@@ -53,3 +55,18 @@ int minutesOfDay(TimeOfDay time) => time.hour * 60 + time.minute;
 /// The first number in a duration text ("15 min" → 15), or null if there is none.
 int? minutesInDuration(String duration) =>
     int.tryParse(RegExp(r'\d+').firstMatch(duration)?.group(0) ?? '');
+
+/// [steps] in order of start time, earliest first. Steps with the same
+/// time keep their order; steps without a time go last.
+List<RoutineStep> sortedByTime(Iterable<RoutineStep> steps) {
+  final list = steps.toList();
+  int startOf(RoutineStep step) => step.time.trim().isEmpty
+      ? 24 * 60
+      : minutesOfDay(parseRoutineTime(step.time));
+  final order = List.generate(list.length, (index) => index)
+    ..sort((a, b) {
+      final byTime = startOf(list[a]).compareTo(startOf(list[b]));
+      return byTime != 0 ? byTime : a.compareTo(b);
+    });
+  return [for (final index in order) list[index]];
+}

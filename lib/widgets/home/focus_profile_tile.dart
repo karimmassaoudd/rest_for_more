@@ -1,7 +1,7 @@
 import 'package:app_blocker/app_blocker.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/focus/focus_profile_meta.dart';
+import '../../services/focus/focus_profile_icons.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 
@@ -19,8 +19,6 @@ class FocusProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = metaFor(profile.id);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
@@ -33,7 +31,14 @@ class FocusProfileTile extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(meta.icon, size: 32, color: context.palette.accent),
+                ValueListenableBuilder<Map<String, String>>(
+                  valueListenable: FocusProfileIcons.instance.chosen,
+                  builder: (context, _, _) => Icon(
+                    FocusProfileIcons.instance.iconFor(profile.id),
+                    size: 32,
+                    color: context.palette.accent,
+                  ),
+                ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
