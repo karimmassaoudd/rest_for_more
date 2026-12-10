@@ -7,6 +7,7 @@ import '../../models/routines/routine_step.dart';
 import '../../services/routines/routine_progress_storage.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 
 /// Developer page (debug builds only): every saved routine day as plain
 /// text, newest first, plus a button that copies the raw JSON.
@@ -35,8 +36,7 @@ class _RoutineHistoryDebugScreenState extends State<RoutineHistoryDebugScreen> {
         .convert([for (final day in days) day.toJson()]);
     await Clipboard.setData(ClipboardData(text: json));
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('History copied as JSON')));
+    showMessage(context, 'History copied as JSON');
   }
 
   @override

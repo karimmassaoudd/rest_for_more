@@ -10,6 +10,7 @@ import '../../services/onboarding/welcome_choice_store.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/auth/auth_widgets.dart';
+import '../../widgets/common/show_message.dart';
 
 /// "Forgot password?" step 2: the user types the 6-digit code from their
 /// email and a new password. Clerk then changes the password and signs
@@ -116,11 +117,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         case AuthNext.signedIn:
           await WelcomeChoiceStore.instance.markChosen();
           if (!mounted) return;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              const SnackBar(content: Text('Your password has been changed.')),
-            );
+          showMessage(context, 'Your password has been changed.');
           context.go('/');
         case AuthNext.verifyEmail:
           // Password is changed; Clerk wants one more check (new device).
@@ -161,11 +158,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       _code.clear();
       _startCooldown();
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('New code sent to ${widget.email}')),
-        );
+      showMessage(context, 'New code sent to ${widget.email}');
     } catch (error) {
       if (!mounted) return;
       setState(() => _generalError = describeAuthError(error).message);

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../services/focus/installed_apps_service.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 import '../../widgets/focus/app_search_field.dart';
 import '../../widgets/focus/suggested_apps_button.dart';
 import '../../widgets/focus/timer_primary_button.dart';
@@ -102,9 +103,7 @@ class _AppSelectionScreenState extends State<AppSelectionScreen> {
       debugPrint('Save failed: $error');
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't save your changes. Try again.")),
-      );
+      showMessage(context, "Couldn't save your changes. Try again.");
     }
   }
 
@@ -112,8 +111,7 @@ class _AppSelectionScreenState extends State<AppSelectionScreen> {
   void _toggleSelection(String packageName, bool wantsSelected) {
     final error = widget.validateToggle(packageName, wantsSelected);
     if (error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+      showMessage(context, error);
       return;
     }
     setState(() {

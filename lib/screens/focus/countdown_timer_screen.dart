@@ -12,6 +12,7 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 import '../../widgets/focus/duration_presets.dart';
 import '../../widgets/focus/no_apps_dialog.dart';
 import '../../widgets/focus/timer_dial.dart';
@@ -103,16 +104,10 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
 
     final routine = RoutineSessionController.instance.period;
     if (routine != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              'Your ${routineName(routine).toLowerCase()} routine is still '
-              "running. You can start a focus session when it's over.",
-            ),
-          ),
-        );
+      showMessage(
+        context,
+        'Your ${routineName(routine).toLowerCase()} routine is still running. You can start a focus session when it\'s over.',
+      );
       return;
     }
 
@@ -131,22 +126,14 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
     final started = await _controller.start();
 
     if (!started && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't start the session. Try again.")),
-      );
+      showMessage(context, "Couldn't start the session. Try again.");
     }
   }
 
   /// Ends the session after a confirm dialog. Not possible during a break.
   Future<void> _onStopPressed() async {
     if (_controller.isOnBreak) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text("You can't stop the session during a break."),
-          ),
-        );
+      showMessage(context, "You can't stop the session during a break.");
       return;
     }
 

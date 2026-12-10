@@ -13,6 +13,7 @@ import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 import '../../widgets/focus/app_info_list.dart';
 import '../../widgets/focus/profile_dialog.dart';
 
@@ -99,13 +100,9 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
     if (!mounted) return;
 
     if (metaFor(_profile.id).isCore) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "${_profile.name} is built into Rest For More and keeps its name "
-            'and icon. You can still choose which apps it blocks.',
-          ),
-        ),
+      showMessage(
+        context,
+        "${_profile.name} is built into Rest For More and keeps its name and icon. You can still choose which apps it blocks.",
       );
       return;
     }
@@ -140,9 +137,7 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
     } catch (error) {
       debugPrint('Saving the profile failed: $error');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't save the changes. Try again.")),
-      );
+      showMessage(context, "Couldn't save the changes. Try again.");
     }
   }
 
@@ -151,12 +146,9 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
     if (!mounted) return;
 
     if (metaFor(_profile.id).isCore) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "${_profile.name} is built into Rest For More and can't be deleted. You can still customize which apps it blocks.",
-          ),
-        ),
+      showMessage(
+        context,
+        "${_profile.name} is built into Rest For More and can't be deleted. You can still customize which apps it blocks.",
       );
       return;
     }
@@ -193,9 +185,7 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
     await _refreshProfile();
     profilesChanged.value++;
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Blocked apps updated successfully')),
-      );
+      showMessage(context, 'Blocked apps updated successfully');
     }
   }
 
@@ -211,11 +201,7 @@ class _FocusProfileDetailScreenState extends State<FocusProfileDetailScreen> {
 
     await _loadAlwaysAvailableApps();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Always available apps updated successfully'),
-        ),
-      );
+      showMessage(context, 'Always available apps updated successfully');
     }
   }
 

@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 
 /// Opens a routine editor and says so when it was saved, like "Blocked
 /// apps updated successfully" on the Focus profile pages.
 Future<void> _openEditor(BuildContext context, String path, String name) async {
   final saved = await context.push<bool>(path);
   if (saved == true && context.mounted) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$name updated')));
+    showMessage(context, '$name updated');
   }
 }
 

@@ -7,6 +7,7 @@ import '../../models/focus/focus_session_record.dart';
 import '../../services/focus/focus_session_history.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 
 /// Developer page (debug builds only): every saved focus session as plain
 /// text, newest first, plus a button that copies the raw JSON.
@@ -35,8 +36,7 @@ class _FocusHistoryDebugScreenState extends State<FocusHistoryDebugScreen> {
         .convert([for (final session in sessions) session.toJson()]);
     await Clipboard.setData(ClipboardData(text: json));
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Sessions copied as JSON')));
+    showMessage(context, 'Sessions copied as JSON');
   }
 
   @override

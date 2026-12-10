@@ -9,6 +9,7 @@ import '../../services/routines/routine_session_controller.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/common/show_message.dart';
 import '../../widgets/focus/no_apps_dialog.dart';
 import '../../widgets/focus/timer_dial.dart';
 import '../../widgets/focus/timer_primary_button.dart';
@@ -181,9 +182,7 @@ class _RoutineFlowScreenState extends State<RoutineFlowScreen> {
   }
 
   void _leaveWith(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showMessage(context, message);
     Navigator.maybePop(context);
   }
 
@@ -244,11 +243,7 @@ class _RoutineFlowScreenState extends State<RoutineFlowScreen> {
   }
 
   void _showSaveError() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Could not save routine progress. Please try again.'),
-      ),
-    );
+    showMessage(context, 'Could not save routine progress. Please try again.');
   }
 
   // ------------------------------------------------------------------
