@@ -4,9 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/focus/focus_profile_meta.dart';
 import '../../models/focus/hard_always_available_apps.dart';
-import '../../services/focus/focus_profile_icons.dart';
-import '../../widgets/focus/profile_dialog.dart';
 import '../../services/focus/always_available_apps_store.dart';
+import '../../services/focus/focus_profile_icons.dart';
 import '../../services/focus/installed_apps_service.dart';
 import '../../services/focus/profile_edit_guard.dart';
 import '../../services/focus/profile_events.dart';
@@ -15,6 +14,7 @@ import '../../theme/app_palette.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/focus/app_info_list.dart';
+import '../../widgets/focus/profile_dialog.dart';
 
 /// Detail page for one focus profile: rename or delete it, and see and
 /// edit its blocked apps and always-available apps.

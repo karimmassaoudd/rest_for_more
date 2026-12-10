@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../services/focus/installed_apps_service.dart';
+import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/focus/app_search_field.dart';
 import '../../widgets/focus/suggested_apps_button.dart';
-import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/focus/timer_primary_button.dart';
 
 /// Shared screen for picking apps from a searchable list of installed apps.

@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:app_blocker/app_blocker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app_blocker/app_blocker.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 // ---------------------------------------------------------------------------

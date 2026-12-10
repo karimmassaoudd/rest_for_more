@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../models/routines/routine_step.dart';
-import '../../models/routines/routine_time.dart';
 import '../../models/routines/routine_step_icon.dart';
+import '../../models/routines/routine_time.dart';
 import '../../theme/app_colors.dart';
 
 /// One activity in the routine list: time, its icon,

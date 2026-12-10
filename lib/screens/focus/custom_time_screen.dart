@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
-import '../../widgets/focus/custom_preset_tile.dart';
 import '../../widgets/common/rfm_app_bar.dart';
+import '../../widgets/focus/custom_preset_tile.dart';
 import '../../widgets/focus/time_wheel.dart';
 
 /// Lets the user add and remove their own timer presets,

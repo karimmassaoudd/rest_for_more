@@ -7,16 +7,15 @@ import '../../models/focus/pause_rules.dart';
 import '../../services/focus/blocking_service.dart';
 import '../../services/focus/session_controller.dart';
 import '../../services/focus/timer_notification_service.dart';
+import '../../services/routines/routine_session_controller.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
-import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/focus/duration_presets.dart';
+import '../../widgets/focus/no_apps_dialog.dart';
 import '../../widgets/focus/timer_dial.dart';
 import '../../widgets/focus/timer_primary_button.dart';
-import '../../widgets/focus/no_apps_dialog.dart';
-import '../../services/routines/routine_session_controller.dart';
-
 import 'focus_history_debug_screen.dart';
 
 /// Focus timer for one [profile].

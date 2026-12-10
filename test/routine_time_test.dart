@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_rest_for_more/models/routines/routine_time.dart';
 import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
+import 'package:flutter_application_rest_for_more/models/routines/routine_time.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('routine times parse both 12-hour and legacy 24-hour values', () {

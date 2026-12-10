@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 
 import 'l10n/app_localizations.dart';
 import 'router.dart';
-import 'services/backup/supabase_connection.dart';
-import 'services/backup/backup_service.dart';
 import 'services/auth/auth_service.dart';
+import 'services/backup/backup_service.dart';
+import 'services/backup/supabase_connection.dart';
 import 'services/focus/active_focus_profile.dart';
-import 'services/focus/focus_profile_icons.dart';
 import 'services/focus/focus_notification_navigation.dart';
+import 'services/focus/focus_profile_icons.dart';
 import 'services/focus/profile_bootstrap.dart';
 import 'services/focus/timer_notification_service.dart';
 import 'services/onboarding/welcome_choice_store.dart';
