@@ -6,7 +6,7 @@ import 'package:flutter_application_rest_for_more/services/routines/routine_sess
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'helpers/fake_app_blocker.dart';
+import '../../helpers/fake_app_blocker.dart';
 
 /// Blocking during a routine, with a fake app_blocker plugin: which apps
 /// get blocked, what the plugin is told, and when they're unblocked.
