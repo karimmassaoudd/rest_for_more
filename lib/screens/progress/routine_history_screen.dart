@@ -7,6 +7,7 @@ import '../../services/data_layer/data_manager.dart' as data_manager;
 import '../../services/focus/focus_progress_repository.dart';
 import '../../services/focus/installed_apps_service.dart';
 import '../../services/routines/routine_progress_storage.dart';
+import '../../services/routines/routine_unlock_history.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../widgets/progress/progress_widgets.dart';
@@ -20,11 +21,13 @@ class RoutineHistoryScreen extends StatefulWidget {
     super.key,
     this.storage = const RoutineProgressStorage(),
     this.focusRepository = const SavedFocusProgressRepository(),
+    this.unlockHistory = const RoutineUnlockHistory(),
   });
 
   /// Replaceable in tests.
   final RoutineProgressStorage storage;
   final FocusProgressRepository focusRepository;
+  final RoutineUnlockHistory unlockHistory;
 
   @override
   State<RoutineHistoryScreen> createState() => _RoutineHistoryScreenState();
@@ -63,7 +66,12 @@ class _RoutineHistoryScreenState extends State<RoutineHistoryScreen> {
   Future<ProgressOverview> _loadOverview() async {
     final sessions = await widget.focusRepository.loadSessions();
     final routineDays = await widget.storage.loadHistory();
-    return ProgressOverview(sessions: sessions, routineDays: routineDays);
+    final routineUnlocks = await widget.unlockHistory.loadAll();
+    return ProgressOverview(
+      sessions: sessions,
+      routineDays: routineDays,
+      routineUnlocks: routineUnlocks,
+    );
   }
 
   void _reload() {

@@ -19,7 +19,8 @@ object SessionTimes {
     private const val ROUTINE_NAME = "flutter.routineBlockName"
     private const val ROUTINE_STATE = "flutter.routineSession"
     private const val FOCUS_ATTEMPTS = "flutter.sessionBlockedAttempts"
-
+    private const val ROUTINE_UNLOCK = "flutter.routineEmergencyUnlock"
+    
     /** Focus end time, otherwise the routine end time; 0 if neither. */
     fun endMillis(context: Context): Long {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -32,13 +33,28 @@ object SessionTimes {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(ROUTINE_NAME, null)
 
-    /** Emergency unlock: forget the routine, so the app sees it ended. */
+    /**
+     * Emergency unlock: forget the routine, so the app sees it ended, and
+     * leave a note ({"period": "morning", "at": millis}) so the app can
+     * record it in the history (REST-156). No note after a focus session.
+     */
     fun clearRoutine(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val period = runCatching {
+            JSONObject(prefs.getString(ROUTINE_STATE, null) ?: "{}").optString("period", "")
+        }.getOrDefault("")
+        val editor = prefs.edit()
             .remove(ROUTINE_END)
             .remove(ROUTINE_NAME)
             .remove(ROUTINE_STATE)
-            .apply()
+        if (period.isNotEmpty()) {
+            editor.putString(
+                ROUTINE_UNLOCK,
+                JSONObject().put("period", period)
+                    .put("at", System.currentTimeMillis()).toString(),
+            )
+        }
+        editor.apply()
     }
 
     /**

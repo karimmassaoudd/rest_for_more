@@ -1,6 +1,7 @@
 import 'package:flutter_application_rest_for_more/models/focus/focus_session_progress.dart';
 import 'package:flutter_application_rest_for_more/models/progress/progress_overview.dart';
 import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
+import 'package:flutter_application_rest_for_more/models/routines/routine_unlock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 FocusSessionProgress _session(
@@ -104,5 +105,22 @@ void main() {
       [for (final app in top) '${app.key}:${app.value}'],
       ['insta:5', 'yt:4'],
     );
+  });
+
+  test('routine emergency unlocks count for their routine day', () {
+    final overview = ProgressOverview(
+      sessions: const [],
+      routineDays: const [],
+      routineUnlocks: const [
+        RoutineUnlock(date: '2026-12-08', period: 'morning'),
+        RoutineUnlock(date: '2026-12-08', period: 'evening'),
+        RoutineUnlock(date: '2026-12-10', period: 'evening'),
+      ],
+    );
+    final tuesday = overview.day(DateTime(2026, 12, 8, 15));
+    expect(tuesday.morningUnlocks, 1);
+    expect(tuesday.eveningUnlocks, 1);
+    expect(tuesday.isEmpty, isFalse);
+    expect(overview.week(DateTime(2026, 12, 8)).routineUnlocks, 3);
   });
 }
