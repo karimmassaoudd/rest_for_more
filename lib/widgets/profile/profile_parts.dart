@@ -304,6 +304,84 @@ class _LoadBackupRowState extends State<LoadBackupRow> {
   }
 }
 
+/// "Clear data on this phone" row (REST-188): deletes everything on this
+/// phone after a confirm. The account and the online backup stay.
+class ClearDataRow extends StatefulWidget {
+  const ClearDataRow({super.key});
+
+  @override
+  State<ClearDataRow> createState() => _ClearDataRowState();
+}
+
+class _ClearDataRowState extends State<ClearDataRow> {
+  bool _busy = false;
+
+  Future<void> _clear() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.profileClearDataTitle,
+      message: l10n.profileClearDataMessage,
+      confirmLabel: l10n.profileClearDataConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _busy = true);
+
+    var message = l10n.profileClearDataDone;
+    var cleared = true;
+    try {
+      await BackupService.instance.clearThisPhone();
+    } on BackupException catch (error) {
+      cleared = false;
+      message = error.problem == BackupProblem.sessionRunning
+          ? l10n.backupSessionRunning
+          : l10n.profileClearDataFailed;
+    }
+    if (mounted) setState(() => _busy = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+    if (cleared) router.go('/');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return ListTile(
+      onTap: _busy ? null : _clear,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(
+        Icons.delete_sweep_outlined,
+        color: palette.error,
+        size: 22,
+      ),
+      title: Text(
+        l10n.profileClearData,
+        style: AppFonts.manrope(
+          size: 15,
+          weight: FontWeight.w600,
+          color: palette.error,
+        ),
+      ),
+      subtitle: Text(
+        l10n.profileClearDataSubtitle,
+        style: AppFonts.manrope(size: 12, color: palette.muted),
+      ),
+      trailing: _busy
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : null,
+    );
+  }
+}
+
 /// "How Rest For More works" row: reopens the onboarding tutorial as a
 /// manual. Done or back returns here; nothing else changes.
 class ManualRow extends StatelessWidget {

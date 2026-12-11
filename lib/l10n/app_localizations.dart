@@ -434,6 +434,48 @@ abstract class AppLocalizations {
   /// **'Your account wasn\'t deleted. Check your internet and try again.'**
   String get profileDeleteBackupFailed;
 
+  /// Profile row: deletes everything on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data on this phone'**
+  String get profileClearData;
+
+  /// Under the clear-data row.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes your routines, profiles and history here'**
+  String get profileClearDataSubtitle;
+
+  /// Title of the clear-data confirm dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data on this phone?'**
+  String get profileClearDataTitle;
+
+  /// Text of the clear-data confirm dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your routines, focus profiles and history on this phone. If you have an account, it and your online backup stay. This can\'t be undone.'**
+  String get profileClearDataMessage;
+
+  /// Confirm button of the clear-data dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data'**
+  String get profileClearDataConfirm;
+
+  /// Snackbar after clearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this phone is cleared'**
+  String get profileClearDataDone;
+
+  /// Snackbar when clearing failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be cleared. Try again.'**
+  String get profileClearDataFailed;
+
   /// Profile row: backs up everything now.
   ///
   /// In en, this message translates to:

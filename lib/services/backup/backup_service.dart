@@ -10,6 +10,7 @@ import '../focus/focus_profile_icons.dart';
 import '../focus/profile_bootstrap.dart';
 import '../focus/profile_events.dart';
 import '../focus/session_store.dart';
+import '../routines/routine_progress_storage.dart';
 import '../routines/routine_session_controller.dart';
 import 'backup_payload.dart';
 import 'supabase_connection.dart';
@@ -21,7 +22,7 @@ enum BackupProblem {
   unavailable,
   notLoggedIn,
 
-  /// Restore only: a focus session or routine is running.
+  /// Restore or clear only: a focus session or routine is running.
   sessionRunning,
 
   /// The backup is damaged or was made by a newer app version.
@@ -41,7 +42,8 @@ class BackupException implements Exception {
   String toString() => 'BackupException($problem, $cause)';
 }
 
-/// Backs up this phone's data to Supabase and restores it (REST-112a/b).
+/// Backs up this phone's data to Supabase and restores it (REST-112a/b),
+/// and clears it from this phone.
 ///
 /// One row per user in the `backups` table; a new backup replaces the old
 /// one. Guests can't back up: their data stays on the phone. When something
@@ -285,6 +287,37 @@ class BackupService {
       profilesChanged.value++;
     } catch (error) {
       debugPrint('Restore failed: $error');
+      throw BackupException(BackupProblem.failed, error);
+    }
+  }
+
+  /// Deletes the user's data on this phone (REST-188): routines, history,
+  /// focus sessions, icons, always-available apps, today's ticks and own
+  /// profiles. Built-in profiles stay, with no blocked apps.
+  /// The account, the online backup, theme and language are not touched.
+  Future<void> clearThisPhone() async {
+    if (await SessionStore().isActive() ||
+        RoutineSessionController.instance.period != null) {
+      throw const BackupException(BackupProblem.sessionRunning);
+    }
+    try {
+      await data_manager.replaceAll({});
+      await AlwaysAvailableAppsStore().replaceAll({});
+      await const RoutineProgressStorage().clearTicks();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_dismissedKey);
+      // Deletes own profiles and makes sure the built-in ones exist.
+      await _restoreProfiles(const []);
+      final blocker = AppBlocker.instance;
+      for (final profile in await blocker.getProfiles()) {
+        if (profile.appIdentifiers.isNotEmpty) {
+          await blocker.updateProfile(profile.copyWith(appIdentifiers: []));
+        }
+      }
+      await FocusProfileIcons.instance.load();
+      profilesChanged.value++;
+    } catch (error) {
+      debugPrint('Clearing this phone failed: $error');
       throw BackupException(BackupProblem.failed, error);
     }
   }

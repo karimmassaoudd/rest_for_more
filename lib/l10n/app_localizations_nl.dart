@@ -195,6 +195,30 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je account is niet verwijderd. Controleer je internet en probeer het opnieuw.';
 
   @override
+  String get profileClearData => 'Gegevens op deze telefoon wissen';
+
+  @override
+  String get profileClearDataSubtitle =>
+      'Verwijdert je routines, profielen en geschiedenis hier';
+
+  @override
+  String get profileClearDataTitle => 'Gegevens op deze telefoon wissen?';
+
+  @override
+  String get profileClearDataMessage =>
+      'Hiermee verwijder je je routines, focusprofielen en geschiedenis op deze telefoon. Als je een account hebt, blijven je account en je online back-up bestaan. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get profileClearDataConfirm => 'Wissen';
+
+  @override
+  String get profileClearDataDone => 'Alles op deze telefoon is gewist';
+
+  @override
+  String get profileClearDataFailed =>
+      'Niet alles kon worden gewist. Probeer het opnieuw.';
+
+  @override
   String get profileBackup => 'Maak een back-up van mijn gegevens';
 
   @override
