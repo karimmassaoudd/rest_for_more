@@ -476,6 +476,12 @@ abstract class AppLocalizations {
   /// **'Not everything could be cleared. Try again.'**
   String get profileClearDataFailed;
 
+  /// Under a focus profile: how many apps it blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app blocked} other{{count} apps blocked}}'**
+  String focusAppsBlocked(int count);
+
   /// Profile row: backs up everything now.
   ///
   /// In en, this message translates to:

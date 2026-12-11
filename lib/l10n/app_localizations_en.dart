@@ -219,6 +219,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not everything could be cleared. Try again.';
 
   @override
+  String focusAppsBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps blocked',
+      one: '1 app blocked',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileBackup => 'Back up my data';
 
   @override

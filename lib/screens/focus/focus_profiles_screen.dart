@@ -2,6 +2,7 @@ import 'package:app_blocker/app_blocker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../services/focus/focus_profile_icons.dart';
 import '../../services/focus/profile_events.dart';
 import '../../theme/app_fonts.dart';
@@ -137,7 +138,10 @@ class _FocusProfilesScreenState extends State<FocusProfilesScreen> {
                   Icon(FocusProfileIcons.instance.iconFor(profile.id)),
             ),
             title: Text(profile.name),
-            subtitle: Text('${profile.appIdentifiers.length} apps blocked'),
+            subtitle: Text(
+              AppLocalizations.of(context)
+                  .focusAppsBlocked(profile.appIdentifiers.length),
+            ),
             onTap: () => _openProfile(profile),
           ),
         );

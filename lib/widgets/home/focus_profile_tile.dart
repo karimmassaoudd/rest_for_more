@@ -1,6 +1,7 @@
 import 'package:app_blocker/app_blocker.dart';
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../services/focus/focus_profile_icons.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/app_palette.dart';
@@ -52,7 +53,8 @@ class FocusProfileTile extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${profile.appIdentifiers.length} apps blocked',
+                        AppLocalizations.of(context)
+                            .focusAppsBlocked(profile.appIdentifiers.length),
                         style: AppFonts.manrope(
                           size: 13,
                           color: context.palette.muted,

@@ -123,7 +123,7 @@
   "@profileDeleteMessage": { "description": "Text of the delete-account confirm dialog." },
   "profileDeleteBackupFailed": "Your account wasn't deleted. Check your internet and try again.",
   "@profileDeleteBackupFailed": { "description": "Delete account stopped because the backup couldn't be removed." },
-    "profileClearData": "Clear data on this phone",
+  "profileClearData": "Clear data on this phone",
   "@profileClearData": { "description": "Profile row: deletes everything on this phone." },
   "profileClearDataSubtitle": "Deletes your routines, profiles and history here",
   "@profileClearDataSubtitle": { "description": "Under the clear-data row." },
@@ -137,11 +137,16 @@
   "@profileClearDataDone": { "description": "Snackbar after clearing." },
   "profileClearDataFailed": "Not everything could be cleared. Try again.",
   "@profileClearDataFailed": { "description": "Snackbar when clearing failed." },
+  "focusAppsBlocked": "{count, plural, =1{1 app blocked} other{{count} apps blocked}}",
+  "@focusAppsBlocked": {
+    "description": "Under a focus profile: how many apps it blocks.",
+    "placeholders": { "count": { "type": "int" } }
+  },
   "profileBackup": "Back up my data",
   "@profileBackup": { "description": "Profile row: backs up everything now." },
   "profileLastBackup": "Last backup: never",
   "@profileLastBackup": { "description": "Shown under the backup button." },
-    "profileLastBackupAt": "Last backup: {time}",
+  "profileLastBackupAt": "Last backup: {time}",
   "@profileLastBackupAt": {
     "description": "Shown under the backup button.",
     "placeholders": { "time": {} }
@@ -158,7 +163,7 @@
   "@backupUnreadable": { "description": "Damaged or newer backup." },
   "backupFailed": "That didn't work. Check your internet and try again. Nothing on this phone was changed.",
   "@backupFailed": { "description": "Backup or restore failed." },
-    "restoreRow": "Load my backup",
+  "restoreRow": "Load my backup",
   "@restoreRow": { "description": "Profile row that loads the backup onto this phone." },
   "restoreRowSubtitle": "Puts your saved routines, profiles and history back on this phone",
   "@restoreRowSubtitle": { "description": "Under the Load my backup row." },
