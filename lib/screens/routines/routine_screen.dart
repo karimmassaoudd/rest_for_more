@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/routines/routine_step.dart';
@@ -19,7 +18,6 @@ import '../../widgets/routines/completion_banner.dart';
 import '../../widgets/routines/routine_item_card.dart';
 import '../../widgets/routines/steps_heading.dart';
 import 'routine_flow_screen.dart';
-import 'routine_history_debug_screen.dart';
 
 /// The morning or evening routine (view only): progress, the list of
 /// steps, and a button that opens the activity screen at the first open activity.
@@ -359,16 +357,12 @@ class _RoutineScreenState extends State<RoutineScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Debug builds only: long-press opens the saved history as text.
-          GestureDetector(
-            onLongPress: kDebugMode ? _openDebugHistory : null,
-            child: Text(
-              _isMorning ? 'Your morning' : 'Your evening',
-              style: AppFonts.cormorant(
-                size: 26,
-                weight: FontWeight.w600,
-                color: palette.text,
-              ),
+          Text(
+            _isMorning ? 'Your morning' : 'Your evening',
+            style: AppFonts.cormorant(
+              size: 26,
+              weight: FontWeight.w600,
+              color: palette.text,
             ),
           ),
           const SizedBox(height: 2),
@@ -380,12 +374,6 @@ class _RoutineScreenState extends State<RoutineScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  void _openDebugHistory() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RoutineHistoryDebugScreen()),
     );
   }
 }
