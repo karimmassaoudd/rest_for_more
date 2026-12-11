@@ -165,6 +165,21 @@ class WeekSummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          if (week.routineUnlocks > 0) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(Icons.lock_open_rounded, size: 16, color: p.muted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Routines ended early ${week.routineUnlocks}×',
+                    style: AppFonts.manrope(size: 13, color: p.text),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -331,9 +346,9 @@ class DayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _SectionLabel('Routines'),
-          if (routines == null)
-            const _Muted('No routine steps ticked this day.')
-          else ...[
+          if (routines == null && day.routineUnlocks == 0)
+            const _Muted('No routine steps ticked this day.'),
+          if (routines != null) ...[
             _RoutineRow(
               name: 'Morning',
               icon: Icons.wb_sunny_rounded,
@@ -349,6 +364,10 @@ class DayCard extends StatelessWidget {
               steps: routines.eveningSteps,
             ),
           ],
+          if (day.morningUnlocks > 0)
+            _UnlockRow(name: 'Morning', count: day.morningUnlocks),
+          if (day.eveningUnlocks > 0)
+            _UnlockRow(name: 'Evening', count: day.eveningUnlocks),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Divider(height: 1, color: p.border.withValues(alpha: .35)),
@@ -452,6 +471,35 @@ class _RoutineRow extends StatelessWidget {
                 children: [for (final step in steps) _StepChip(step: step)],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Morning routine ended with an emergency unlock" (REST-156).
+class _UnlockRow extends StatelessWidget {
+  const _UnlockRow({required this.name, required this.count});
+
+  final String name;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RoutinePalette.of(context);
+    final times = count == 1 ? '' : ' ($count×)';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(Icons.lock_open_rounded, size: 14, color: p.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$name routine ended with an emergency unlock$times',
+              style: AppFonts.manrope(size: 13, color: p.muted),
+            ),
+          ),
         ],
       ),
     );
