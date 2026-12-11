@@ -8,6 +8,7 @@ import '../../models/routines/routine_step.dart';
 import '../focus/blocking_service.dart';
 import '../focus/session_store.dart';
 import '../focus/timer_notification_service.dart';
+import 'routine_unlock_history.dart';
 
 /// Why [RoutineSessionController.startStep] did or didn't start.
 enum RoutineStartResult { started, focusRunning, otherRoutineRunning }
@@ -109,6 +110,8 @@ class RoutineSessionController extends ChangeNotifier {
   /// time is over. Runs again by itself whenever the app comes back.
   Future<void> restore() async {
     _lifecycle ??= AppLifecycleListener(onResume: () => unawaited(restore()));
+    // An emergency unlock on the block screen leaves a note: save it.
+    await const RoutineUnlockHistory().recordPendingUnlock();
     final hadRoutine = _period != null;
     await _load();
     if (hadRoutine && _period == null) {
