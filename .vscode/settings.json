@@ -2,5 +2,5 @@
   "gitlens.ai.model": "vscode",
   "cmake.sourceDirectory": "${workspaceFolder}/linux",
   "cmake.configureOnOpen": false,
-  "dart.flutterRunAdditionalArgs": ["--dart-define-from-file=clerk.json"]
+  "dart.flutterRunAdditionalArgs": ["--dart-define-from-file=env.json"]
 }
