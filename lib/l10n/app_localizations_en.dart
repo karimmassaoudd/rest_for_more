@@ -195,6 +195,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account wasn\'t deleted. Check your internet and try again.';
 
   @override
+  String get profileClearData => 'Clear data on this phone';
+
+  @override
+  String get profileClearDataSubtitle =>
+      'Deletes your routines, profiles and history here';
+
+  @override
+  String get profileClearDataTitle => 'Clear data on this phone?';
+
+  @override
+  String get profileClearDataMessage =>
+      'This deletes your routines, focus profiles and history on this phone. If you have an account, it and your online backup stay. This can\'t be undone.';
+
+  @override
+  String get profileClearDataConfirm => 'Clear data';
+
+  @override
+  String get profileClearDataDone => 'Everything on this phone is cleared';
+
+  @override
+  String get profileClearDataFailed =>
+      'Not everything could be cleared. Try again.';
+
+  @override
   String get profileBackup => 'Back up my data';
 
   @override

@@ -20,9 +20,9 @@ import '../../widgets/profile/profile_parts.dart';
 /// Profile tab.
 ///
 /// Signed in: name, email and initials avatar, appearance, language,
-/// manual, backup and load backup, log out and delete account.
+/// manual, backup, load backup and clear data, log out and delete account.
 /// Guest: explains data stays on this phone, with buttons to create an
-/// account or log in, plus appearance, language and the manual.
+/// account or log in, plus appearance, language, the manual and clear data.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -176,6 +176,8 @@ class _SignedInProfileState extends State<_SignedInProfile> {
               BackupRow(),
               Divider(height: 1, indent: 16, endIndent: 16),
               LoadBackupRow(),
+              Divider(height: 1, indent: 16, endIndent: 16),
+              ClearDataRow(),
             ],
           ),
         ),
@@ -295,6 +297,8 @@ class _GuestProfile extends StatelessWidget {
         const LanguageRow(),
         ProfileSectionLabel(l10n.profileHelp),
         const ProfilePanel(child: ManualRow()),
+        ProfileSectionLabel(l10n.profileYourData),
+        const ProfilePanel(child: ClearDataRow()),
       ],
     );
   }
