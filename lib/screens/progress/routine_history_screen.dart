@@ -115,6 +115,8 @@ class _RoutineHistoryScreenState extends State<RoutineHistoryScreen> {
     return Scaffold(
       backgroundColor: palette.background,
       body: SafeArea(
+        // Like Home: the page runs on behind the nav bar and its moon.
+        bottom: false,
         child: FutureBuilder<ProgressOverview>(
           future: _overview,
           builder: (context, snapshot) {
@@ -148,7 +150,12 @@ class _RoutineHistoryScreenState extends State<RoutineHistoryScreen> {
     final isCurrentWeek =
         !today.isBefore(week.monday) && today.isBefore(nextMonday);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 116),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

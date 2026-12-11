@@ -20,7 +20,12 @@ class ProfileLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        16,
+        24,
+        32 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         Center(
           child: Text(

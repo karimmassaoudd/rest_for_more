@@ -72,10 +72,11 @@ void main() {
     expect(session.stepTotalMillis, 10 * minute);
     expect(session.stepRemainingMillis, closeTo(10 * minute, 2000));
 
-    // 30 open minutes + 30 phone-free minutes.
+    // 30 open minutes + the phone-free minutes after the routine.
+    const total = Duration(minutes: 30 + RoutineSessionController.graceMinutes);
     final until = session.blockedUntil!;
-    expect(until.isBefore(before.add(const Duration(minutes: 60))), isFalse);
-    expect(until.isAfter(after.add(const Duration(minutes: 60))), isFalse);
+    expect(until.isBefore(before.add(total)), isFalse);
+    expect(until.isAfter(after.add(total)), isFalse);
 
     // No profile with apps in tests, so nothing is blocked.
     expect(session.isBlockingApps, isFalse);
