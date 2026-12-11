@@ -95,10 +95,7 @@ void main() {
     expect(find.text('2/3'), findsOneWidget);
     expect(find.text('Journal'), findsOneWidget);
     expect(find.text('Read'), findsOneWidget);
-    expect(
-      find.text('Morning routine ended with an emergency unlock'),
-      findsOneWidget,
-    );
+    expect(find.text('Morning routine ended early'), findsOneWidget);
     expect(find.text('Routines ended early 1×'), findsOneWidget);
   });
 }

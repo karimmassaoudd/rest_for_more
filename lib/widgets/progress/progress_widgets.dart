@@ -477,7 +477,7 @@ class _RoutineRow extends StatelessWidget {
   }
 }
 
-/// "Morning routine ended with an emergency unlock" (REST-156).
+/// "Morning routine ended early": Emergency Unlock or "End routine".
 class _UnlockRow extends StatelessWidget {
   const _UnlockRow({required this.name, required this.count});
 
@@ -496,7 +496,7 @@ class _UnlockRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$name routine ended with an emergency unlock$times',
+              '$name routine ended early$times',
               style: AppFonts.manrope(size: 13, color: p.muted),
             ),
           ),
