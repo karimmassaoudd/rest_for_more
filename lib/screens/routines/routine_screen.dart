@@ -9,6 +9,7 @@ import '../../services/routines/routine_session_controller.dart';
 import '../../services/routines/routine_steps_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
+import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/rfm_app_bar.dart';
 import '../../widgets/common/show_message.dart';
 import '../../widgets/routines/active_routine_card.dart';
@@ -217,6 +218,25 @@ class _RoutineScreenState extends State<RoutineScreen> {
     await _openFlow();
   }
 
+  /// "End routine": after a confirm, ends the running routine now and
+  /// unblocks its apps. Counts as ended early in Progress (REST-193).
+  Future<void> _endRoutine() async {
+    final name = routineName(widget.period).toLowerCase();
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'End routine?',
+      message:
+          'Your $name routine will end now and your apps will be unblocked. '
+          'It counts as ended early in Progress.',
+      confirmLabel: 'End routine',
+      cancelLabel: 'Keep going',
+    );
+    if (!confirmed || !mounted) return;
+    await RoutineSessionController.instance.endEarly();
+    if (!mounted) return;
+    showMessage(context, 'Your $name routine has ended.');
+  }
+
   Future<void> _openFlow({int? initialIndex}) async {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     await Navigator.of(context).push<void>(
@@ -338,6 +358,31 @@ class _RoutineScreenState extends State<RoutineScreen> {
                               onStartRoutine: _startRoutineFlow,
                             ),
                           ),
+
+                        // While the routine runs, also after every step is
+                        // done (the time after it is meant to be phone-free).
+                        ListenableBuilder(
+                          listenable: RoutineSessionController.instance,
+                          builder: (context, _) =>
+                              RoutineSessionController.instance.isRunningFor(
+                                widget.period,
+                              )
+                              ? Center(
+                                  child: TextButton(
+                                    key: const Key('end-routine-button'),
+                                    onPressed: _endRoutine,
+                                    child: Text(
+                                      'End routine',
+                                      style: AppFonts.manrope(
+                                        size: 15,
+                                        weight: FontWeight.w600,
+                                        color: palette.accent,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                       ],
                     ),
                   ),

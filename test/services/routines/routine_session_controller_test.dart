@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_rest_for_more/models/routines/routine_step.dart';
 import 'package:flutter_application_rest_for_more/services/routines/routine_session_controller.dart';
+import 'package:flutter_application_rest_for_more/services/routines/routine_unlock_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -233,5 +234,21 @@ void main() {
 
     expect(session.isActive, isFalse);
     expect(session.activeStep, isNull);
+  });
+
+  testWidgets('End routine ends it now and counts as ended early', (
+    tester,
+  ) async {
+    final context = await pumpContext(tester);
+    await start(tester, context);
+    expect(session.isRunningFor(RoutinePeriod.morning), isTrue);
+
+    await tester.runAsync(session.endEarly);
+
+    expect(session.period, isNull);
+    final unlocks = await tester.runAsync(
+      () => const RoutineUnlockHistory().loadAll(),
+    );
+    expect(unlocks!.last.period, 'morning');
   });
 }

@@ -324,6 +324,23 @@ class RoutineSessionController extends ChangeNotifier {
     _endTimer = Timer(Duration(milliseconds: wait), () => unawaited(_finish()));
   }
 
+  /// "End routine" on the routine screen (REST-193): ends the routine now
+  /// and unblocks its apps. Saved like an Emergency Unlock, so Progress
+  /// counts it as ended early. Does nothing when no routine runs.
+  Future<void> endEarly() async {
+    final period = _period;
+    if (period == null) return;
+    try {
+      await const RoutineUnlockHistory().add(
+        period: period.name,
+        at: DateTime.now(),
+      );
+    } catch (error) {
+      debugPrint('Saving the ended routine failed: $error');
+    }
+    await _finish();
+  }
+
   /// The routine's time is over: unblock, remove the notification, forget it.
   Future<void> _finish() async {
     if (_finishing) return;
