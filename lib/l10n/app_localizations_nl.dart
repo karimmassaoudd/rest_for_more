@@ -219,6 +219,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Niet alles kon worden gewist. Probeer het opnieuw.';
 
   @override
+  String focusAppsBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps geblokkeerd',
+      one: '1 app geblokkeerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileBackup => 'Maak een back-up van mijn gegevens';
 
   @override
