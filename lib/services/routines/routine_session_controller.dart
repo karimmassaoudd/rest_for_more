@@ -38,7 +38,7 @@ class RoutineSessionController extends ChangeNotifier {
   static final instance = RoutineSessionController._();
 
   /// Extra phone-free time after the routine.
-  static const graceMinutes = 30;
+  static const graceMinutes = 15;
   static const _storeKey = 'routineSession';
 
   // Read by the app_blocker plugin (SessionTimes.kt): block-screen

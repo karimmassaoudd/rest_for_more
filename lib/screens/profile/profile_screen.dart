@@ -30,6 +30,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        // Like Home: the page runs on behind the nav bar and its moon.
+        bottom: false,
         child: ClerkGate(
           child: ClerkAuthBuilder(
             signedInBuilder: (context, auth) =>
