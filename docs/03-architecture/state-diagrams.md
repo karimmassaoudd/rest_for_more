@@ -86,9 +86,10 @@ The clients proposed one state machine around the NFC card: `idle → selecting 
 | `active`                           | Running / Active                     | Same                                                                                  |
 | `releasing`                        | —                                    | Unblocking happens right away when a session ends                                     |
 | `emergency`                        | Emergency unlock                     | Always possible, ends the whole session or routine, and is recorded                   |
-| `permission_lost`                  | Routines: "No apps are blocked" hint | Focus sessions: check what the app shows when permission is revoked mid-session (T12) |
+| `permission_lost`                  | Routines: "No apps are blocked" hint | Focus sessions show nothing yet: the timer keeps running without blocking (see below) |
 
-## Open items
+## Checked in the code (16 Dec 2026)
 
-- [ ] Check what a focus session shows when the accessibility permission is revoked while it runs (T12)
-- [ ] Check whether starting a focus session during a running routine is blocked too; the code only checks it the other way round (T13)
+- **Focus session during a routine (T13):** refused. The Start button shows "Your morning routine is still running. You can start a focus session when it's over." Starting a routine during a focus session was already refused, so both directions are covered.
+- **Accessibility turned off during a focus session (T12):** the timer keeps running, but no apps are blocked and the timer screen shows no warning. The "App blocking is off" banner on Home doesn't show either, because Home goes straight to the running timer. This is a known gap; a fix would check the permission when the timer screen comes back to the foreground and show the same banner there.
+- [ ] Confirm T12 on a real phone: start a session, turn off Accessibility for Rest For More in Settings, go back to the app.
