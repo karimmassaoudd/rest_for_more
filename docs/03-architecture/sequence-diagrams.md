@@ -43,33 +43,31 @@ Code: `lib/services/focus/session_controller.dart`, `session_store.dart`, `block
 sequenceDiagram
     autonumber
     actor User
-    participant Timer as Timer screen (SessionController)
-    participant Store as SessionStore
+    participant Timer as Timer screen
     participant Blocking as BlockingService
-    participant Plugin as Blocker plugin (Kotlin)
-    participant Save as data_manager (save file)
-    User->>Timer: Choose a time, tap Start
-    Timer->>Blocking: Check permissions (accessibility, exact alarms)
-    Timer->>Store: Save end time, breaks allowed, profile
-    Timer->>Blocking: Start blocking the profile
-    Blocking->>Plugin: Set block screen text, block the apps (not the always-available ones)
+    participant Plugin as Blocker plugin
+    participant Save as Save file
+    User->>Timer: Choose a time, Start
+    Timer->>Blocking: Check permissions
+    Timer->>Timer: Save end time and profile
+    Timer->>Blocking: Start blocking
+    Blocking->>Plugin: Block the profile's apps
     alt Blocking failed
-        Timer->>Store: Undo everything
-        Timer-->>User: Back to choosing a time, nothing saved
+        Timer->>Timer: Undo everything
+        Timer-->>User: Back to choosing, nothing saved
     else Apps blocked
-        Timer->>Store: Save start time, planned length, blocked apps
         Timer->>Timer: Countdown and end alarm
         User->>Plugin: Opens a blocked app
-        Plugin-->>User: Block screen with the time left
+        Plugin-->>User: Block screen with time left
         alt Time up
-            Plugin->>Plugin: Unblock at the end time, also when the app is closed
-        else User taps Stop in the app
+            Plugin->>Plugin: Unblock at the end time
+        else Stop in the app
             Timer->>Blocking: Stop blocking
-        else Emergency unlock on the block screen
-            Plugin->>Plugin: Unblock, remove the end time, leave a note
+        else Emergency unlock
+            Plugin->>Plugin: Unblock, leave a note
             Note over Timer,Plugin: The app reads the note when it opens again
         end
-        Store->>Save: Save the session in focusSessions with its end reason
+        Timer->>Save: Save the session and its end reason
     end
 ```
 

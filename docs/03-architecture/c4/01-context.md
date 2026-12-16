@@ -5,29 +5,34 @@ The widest view: Rest For More as one box, the people who use it, and the outsid
 ## Diagram
 
 ```mermaid
-C4Context
-    title Rest For More: system context
+flowchart TB
+    guest(["Guest<br>uses the app without an account"])
+    user(["Signed-in user<br>also has an account and a backup"])
 
-    Person(guest, "Guest", "Uses the app without an account")
-    Person(user, "Signed-in user", "Same as a guest, plus an account and backup")
+    app["Rest For More<br>Android app: focus sessions, routines,<br>progress, app blocking"]
 
-    System(app, "Rest For More", "Android app: focus sessions, morning and evening routines, progress, app blocking")
+    android["Android<br>accessibility service, notifications, alarms"]
+    google["Google<br>Continue with Google"]
+    clerk["Clerk<br>accounts and login"]
+    supabase["Supabase<br>backups, delete-account function"]
 
-    System_Ext(android, "Android", "Accessibility service, notifications, alarms")
-    System_Ext(clerk, "Clerk", "Accounts and login")
-    System_Ext(google, "Google", "Continue with Google")
-    System_Ext(supabase, "Supabase", "Backups, delete-account function")
+    guest -->|"plans focus sessions and routines"| app
+    user -->|"also logs in and backs up"| app
+    app -->|"blocks apps, alarms, notifications"| android
+    app -->|"account picker"| google
+    app -->|"sign-up, log-in, tokens"| clerk
+    app -->|"backup, restore, delete account"| supabase
+    supabase -->|"checks tokens, deletes the user"| clerk
 
-    Rel(guest, app, "Plans focus sessions and routines")
-    Rel(user, app, "Uses the app, logs in, backs up")
-    Rel(app, android, "Blocks apps, sets alarms, shows notifications")
-    Rel(app, clerk, "Signs up, logs in, gets session tokens")
-    Rel(app, google, "Opens the account picker")
-    Rel(app, supabase, "Backs up, restores, deletes the account")
-    Rel(supabase, clerk, "Checks tokens, deletes the user")
-
-    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+    classDef person fill:#08427b,stroke:#052e56,color:#ffffff
+    classDef system fill:#1168bd,stroke:#0b4884,color:#ffffff
+    classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
+    class guest,user person
+    class app system
+    class android,google,clerk,supabase external
 ```
+
+Dark blue: people. Blue: our system. Grey: outside systems we depend on.
 
 ## What it shows
 

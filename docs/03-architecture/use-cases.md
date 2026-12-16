@@ -5,53 +5,54 @@ What a user can do with Rest For More, seen from the user's side. A guest can do
 ## Diagram
 
 ```mermaid
-usecase-beta
-    direction LR
-    actor Guest
-    actor User("Signed-in user")
-    actor Android
+flowchart LR
+    guest(("Guest"))
+    user(("Signed-in<br>user"))
+    android(("Android"))
 
-    systemBoundary "Rest For More"
-        StartFocus("Start a focus session")
-        TakeBreak("Take a break")
-        Unlock("Use emergency unlock")
-        Block("Block distracting apps")
-        Profiles("Set up focus profiles")
-        FollowRoutine("Follow a morning or evening routine")
-        EndRoutine("End a routine early")
-        EditRoutines("Edit routines")
-        Progress("Check progress")
-        Settings("Change theme and language")
-        Manual("Read the manual")
-        ClearData("Clear data on this phone")
-        CreateAccount("Create an account or log in")
-        BackUp("Back up")
-        LoadBackup("Load a backup")
-        DeleteAccount("Delete account")
+    subgraph app ["Rest For More"]
+        subgraph focus ["Focus"]
+            startFocus(["Start a focus session"])
+            takeBreak(["Take a break"])
+            unlock(["Use emergency unlock"])
+            profiles(["Set up focus profiles"])
+        end
+        subgraph routines ["Routines"]
+            followRoutine(["Follow a routine"])
+            endRoutine(["End a routine early"])
+            editRoutines(["Edit routines"])
+        end
+        block(["Block distracting apps"])
+        subgraph more ["Progress and settings"]
+            progress(["Check progress"])
+            settings(["Change theme and language"])
+            manual(["Read the manual"])
+            clearData(["Clear data on this phone"])
+        end
+        subgraph account ["Account"]
+            createAccount(["Create an account or log in"])
+            backup(["Back up"])
+            loadBackup(["Load a backup"])
+            deleteAccount(["Delete account"])
+        end
     end
 
-    User --|> Guest
+    guest --> focus
+    guest --> routines
+    guest --> more
+    guest --> createAccount
+    user -.->|"can do everything a guest can"| guest
+    user --> backup
+    user --> loadBackup
+    user --> deleteAccount
+    android --> block
 
-    Guest --> StartFocus
-    Guest --> Profiles
-    Guest --> FollowRoutine
-    Guest --> EditRoutines
-    Guest --> Progress
-    Guest --> Settings
-    Guest --> Manual
-    Guest --> ClearData
-    Guest --> CreateAccount
-    User --> BackUp
-    User --> LoadBackup
-    User --> DeleteAccount
-    Android --> Block
-
-    StartFocus ..> : include Block
-    FollowRoutine ..> : include Block
-    TakeBreak ..> : extend StartFocus
-    Unlock ..> : extend StartFocus
-    Unlock ..> : extend FollowRoutine
-    EndRoutine ..> : extend FollowRoutine
+    startFocus -.->|include| block
+    followRoutine -.->|include| block
+    takeBreak -.->|extend| startFocus
+    unlock -.->|extend| startFocus
+    unlock -.->|extend| followRoutine
+    endRoutine -.->|extend| followRoutine
 ```
 
 - **A signed-in user is a guest plus more** (the arrow from "Signed-in user" to "Guest"): everything a guest can do, plus backup and account.

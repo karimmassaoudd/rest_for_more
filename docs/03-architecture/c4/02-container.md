@@ -5,41 +5,46 @@ One step closer: the parts that run separately, where they run, and how they tal
 ## Diagram
 
 ```mermaid
-C4Container
-    title Rest For More: containers
+flowchart TB
+    user(["User"])
 
-    Person(user, "User")
+    subgraph phone ["Android phone"]
+        app["Rest For More app<br>Flutter, Dart"]
+        savefile[("LocalSaveFile.json<br>routines, history, unlocks, icons")]
+        prefs[("SharedPreferences<br>settings, running session")]
+        plugin["Blocker plugin<br>Kotlin: accessibility service,<br>block screen"]
+    end
 
-    System_Boundary(phone, "Android phone") {
-        Container(app, "Rest For More app", "Flutter, Dart", "Screens, timers, routines, progress, backup logic")
-        ContainerDb(savefile, "LocalSaveFile.json", "JSON file", "Routines, history, unlocks, icons")
-        ContainerDb(prefs, "SharedPreferences", "Key-value store", "Settings, running session, always-available apps")
-        Container(plugin, "Blocker plugin", "Kotlin", "Accessibility service, block screen, focus profiles")
-    }
+    subgraph cloud ["Cloud"]
+        clerk["Clerk<br>accounts and login"]
+        db[("Supabase Postgres<br>backups table")]
+        fn["delete-account<br>Supabase Edge Function"]
+    end
 
-    System_Boundary(cloud, "Cloud") {
-        System_Ext(clerk, "Clerk", "Accounts and login")
-        ContainerDb(db, "Supabase Postgres", "backups table", "One backup per user, row-level security")
-        Container(fn, "delete-account", "Supabase Edge Function, TypeScript", "Deletes the Clerk account and the backup")
-    }
+    google["Google<br>account picker"]
 
-    System_Ext(google, "Google", "Account picker")
+    user -->|"uses"| app
+    app -->|"reads, writes"| savefile
+    app -->|"reads, writes"| prefs
+    app -->|"block, unblock"| plugin
+    plugin -->|"end times, unlock notes"| prefs
+    app -->|"Continue with Google"| google
+    app -->|"login, tokens"| clerk
+    app -->|"backup, restore"| db
+    app -->|"delete account"| fn
+    fn -->|"delete the user"| clerk
+    fn -->|"delete the row"| db
+    db -.->|"trusts Clerk tokens"| clerk
 
-    Rel(user, app, "Uses")
-    Rel(user, plugin, "Sees the block screen")
-    Rel(app, savefile, "Reads and writes", "data_manager")
-    Rel(app, prefs, "Reads and writes")
-    Rel(app, plugin, "Blocks, unblocks, manages profiles", "method channel")
-    Rel(plugin, prefs, "Reads end times, leaves unlock notes")
-    Rel(app, google, "Continue with Google")
-    Rel(app, clerk, "Logs in, gets session tokens", "HTTPS")
-    Rel(app, db, "Backs up and restores", "HTTPS + Clerk token")
-    Rel(app, fn, "Deletes the account", "HTTPS + Clerk token")
-    Rel(fn, clerk, "Checks the token, deletes the user", "Clerk secret key")
-    Rel(fn, db, "Deletes the backup row", "service role")
-
-    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="2")
+    classDef person fill:#08427b,stroke:#052e56,color:#ffffff
+    classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
+    classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
+    class user person
+    class app,savefile,prefs,plugin,fn,db container
+    class clerk,google external
 ```
+
+Cylinders are places where data is stored. The pink box is the phone and the green box is the cloud.
 
 ## What it shows
 

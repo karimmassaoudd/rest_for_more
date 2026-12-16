@@ -5,51 +5,53 @@ Inside the Flutter app: the main parts, which part uses which, and where each on
 ## Diagram
 
 ```mermaid
-C4Component
-    title Rest For More: components of the Flutter app
+flowchart TB
+    screens["Screens<br>lib/screens, lib/widgets"]
 
-    Container_Boundary(app, "Flutter app") {
-        Component(screens, "Screens", "lib/screens, lib/widgets", "Onboarding, account, home, focus, routines, progress, settings, profile")
-        Component(focus, "Focus sessions", "SessionController, SessionStore", "Timer, breaks, saved end time")
-        Component(routines, "Routines", "RoutineSessionController, routine storage", "Steps, blocked-until time, ticks")
-        Component(blocking, "BlockingService", "Dart", "Permissions, block and unblock, block screen text")
-        Component(alerts, "Notifications", "TimerNotificationService", "Timer notification and end alarm")
-        Component(history, "History stores", "FocusSessionHistory, RoutineProgressStorage, RoutineUnlockHistory", "Finished sessions, routine days, unlocks")
-        Component(progress, "Progress", "ProgressOverview, SavedFocusProgressRepository", "Weeks and days built from the history")
-        Component(data, "data_manager", "data_manager, data_saver", "One save file, safe writes")
-        Component(auth, "Auth", "AuthService, AuthFlow", "Starts Clerk, sign-up, log-in, Google")
-        Component(backup, "Backup", "BackupService, SupabaseConnection", "Back up, restore, clear data, delete account")
-    }
+    subgraph services ["Flutter app: services"]
+        focus["Focus sessions<br>SessionController, SessionStore"]
+        routines["Routines<br>RoutineSessionController"]
+        progress["Progress<br>ProgressOverview"]
+        auth["Auth<br>AuthService, AuthFlow"]
+        backup["Backup<br>BackupService"]
+        blocking["BlockingService"]
+        alerts["Notifications<br>TimerNotificationService"]
+        history["History stores<br>sessions, routine days, unlocks"]
+        data["data_manager<br>one save file"]
+    end
 
-    ContainerDb_Ext(savefile, "LocalSaveFile.json", "JSON file")
-    ContainerDb_Ext(prefs, "SharedPreferences", "Key-value store")
-    Container_Ext(plugin, "Blocker plugin", "Kotlin")
-    System_Ext(clerk, "Clerk")
-    System_Ext(supabase, "Supabase")
+    plugin["Blocker plugin<br>Kotlin"]
+    savefile[("LocalSaveFile.json")]
+    prefs[("SharedPreferences")]
+    clerk["Clerk"]
+    supabase["Supabase"]
 
-    Rel(screens, focus, "Start, break, stop")
-    Rel(screens, routines, "Start steps, end early")
-    Rel(screens, progress, "Show weeks and days")
-    Rel(screens, auth, "Sign up, log in")
-    Rel(screens, backup, "Back up, restore, delete")
-    Rel(focus, blocking, "Block the profile's apps")
-    Rel(routines, blocking, "Block the routine's apps")
-    Rel(blocking, plugin, "Block, unblock", "method channel")
-    Rel(focus, alerts, "Schedule the end")
-    Rel(routines, alerts, "Routine notification")
-    Rel(focus, prefs, "Running session")
-    Rel(focus, history, "Save the finished session")
-    Rel(routines, history, "Save ticks and unlocks")
-    Rel(progress, history, "Read")
-    Rel(history, data, "Read, write")
-    Rel(data, savefile, "Safe writes")
-    Rel(auth, clerk, "Login", "HTTPS")
-    Rel(backup, supabase, "Backups, delete-account", "HTTPS + Clerk token")
-    Rel(backup, data, "Whole save file")
-    Rel(backup, plugin, "Focus profiles")
+    screens --> focus & routines & progress & auth & backup
+    focus --> blocking
+    routines --> blocking
+    focus --> alerts
+    routines --> alerts
+    focus --> history
+    routines --> history
+    progress --> history
+    history --> data
+    backup --> data
+    blocking --> plugin
+    backup -->|"focus profiles"| plugin
+    data --> savefile
+    focus -->|"running session"| prefs
+    auth --> clerk
+    backup --> supabase
 
-    UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+    classDef component fill:#85bbf0,stroke:#5d82a8,color:#000000
+    classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
+    classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
+    class screens,focus,routines,progress,auth,backup,blocking,alerts,history,data component
+    class plugin,savefile,prefs container
+    class clerk,supabase external
 ```
+
+Arrows point from the part that calls to the part it uses. Light blue: parts of the Flutter app. Blue: the rest of the phone. Grey: cloud services.
 
 ## Where to start reading the code
 

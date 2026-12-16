@@ -22,7 +22,7 @@ architecture-beta
     supabase:T --> B:clerk
 ```
 
-The app saves everything in one file on the phone and tells the blocker plugin which apps to block. Only for an account does it talk to Clerk, and only for a backup to Supabase, which trusts Clerk's login. (If GitHub can't draw this diagram type, see `c4/02-container.md` for the same parts.)
+The app saves everything in one file on the phone and tells the blocker plugin which apps to block. Only for an account does it talk to Clerk, and only for a backup to Supabase, which trusts Clerk's login.
 
 ## The stack
 
