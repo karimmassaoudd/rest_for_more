@@ -4,58 +4,69 @@ What a user can do with Rest For More, seen from the user's side. A guest can do
 
 ## Diagram
 
+### Focus and routines
+
 ```mermaid
-flowchart LR
+flowchart TB
     guest(("Guest"))
-    user(("Signed-in<br>user"))
+
+    startFocus(["Start a<br>focus session"])
+    takeBreak(["Take<br>a break"])
+    unlock(["Use emergency<br>unlock"])
+    followRoutine(["Follow<br>a routine"])
+    endRoutine(["End a<br>routine early"])
+    block(["Block<br>distracting apps"])
     android(("Android"))
 
-    subgraph app ["Rest For More"]
-        subgraph focus ["Focus"]
-            startFocus(["Start a focus session"])
-            takeBreak(["Take a break"])
-            unlock(["Use emergency unlock"])
-            profiles(["Set up focus profiles"])
-        end
-        subgraph routines ["Routines"]
-            followRoutine(["Follow a routine"])
-            endRoutine(["End a routine early"])
-            editRoutines(["Edit routines"])
-        end
-        block(["Block distracting apps"])
-        subgraph more ["Progress and settings"]
-            progress(["Check progress"])
-            settings(["Change theme and language"])
-            manual(["Read the manual"])
-            clearData(["Clear data on this phone"])
-        end
-        subgraph account ["Account"]
-            createAccount(["Create an account or log in"])
-            backup(["Back up"])
-            loadBackup(["Load a backup"])
-            deleteAccount(["Delete account"])
-        end
-    end
+    guest --> startFocus
+    guest --> followRoutine
 
-    guest --> focus
-    guest --> routines
-    guest --> more
-    guest --> createAccount
-    user -.->|"can do everything a guest can"| guest
-    user --> backup
-    user --> loadBackup
-    user --> deleteAccount
-    android --> block
-
-    startFocus -.->|include| block
-    followRoutine -.->|include| block
     takeBreak -.->|extend| startFocus
     unlock -.->|extend| startFocus
     unlock -.->|extend| followRoutine
     endRoutine -.->|extend| followRoutine
+    startFocus -.->|include| block
+    followRoutine -.->|include| block
+    android --> block
 ```
 
-- **A signed-in user is a guest plus more** (the arrow from "Signed-in user" to "Guest"): everything a guest can do, plus backup and account.
+### Set-up, settings and account
+
+```mermaid
+flowchart LR
+    guest(("Guest"))
+    user(("Signed-in<br>user"))
+
+    subgraph setup ["Set-up, progress and settings"]
+        profiles(["Set up focus profiles"])
+        editRoutines(["Edit routines"])
+        progress(["Check progress"])
+        settings(["Change theme and language"])
+        manual(["Read the manual"])
+        clearData(["Clear data on this phone"])
+    end
+    subgraph account ["Account"]
+        createAccount(["Create an account or log in"])
+        backup(["Back up"])
+        loadBackup(["Load a backup"])
+        deleteAccount(["Delete account"])
+    end
+
+    user -.->|"can do everything<br>a guest can"| guest
+    guest --> profiles
+    guest --> editRoutines
+    guest --> progress
+    guest --> settings
+    guest --> manual
+    guest --> clearData
+    guest --> createAccount
+    user --> backup
+    user --> loadBackup
+    user --> deleteAccount
+```
+
+- **A signed-in user is a guest plus more** (the dotted arrow to "Guest" in the second diagram): everything a guest can do, plus backup and account.
+- Drawn as two flowcharts so they stay readable on GitHub. Mermaid's own use case diagram can't group the use cases, and its lines cross.
 - **Android is an actor** because it does part of the work: its accessibility service lets the app block apps, and its alarms end sessions on time.
 - **«include»:** starting a focus session or a routine always blocks apps. **«extend»:** a break, an emergency unlock or ending a routine early only happen sometimes, during one.
 

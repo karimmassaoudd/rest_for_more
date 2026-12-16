@@ -38,18 +38,10 @@ classDiagram
         +IconData icon
         +bool isCore
     }
-    class FocusSessionRecord
-    class RoutineStep
-    class RoutineDayRecord
-    class RoutineUnlock
 
-    BackupPayload *-- LocalSaveFile
-    BackupPayload *-- BlockProfile
+    BackupPayload *-- LocalSaveFile : saveFile
+    BackupPayload *-- "many" BlockProfile : profiles
     FocusProfileMeta .. BlockProfile : same id
-    LocalSaveFile *-- FocusSessionRecord
-    LocalSaveFile *-- RoutineStep
-    LocalSaveFile *-- RoutineDayRecord
-    LocalSaveFile *-- RoutineUnlock
 ```
 
 - **`LocalSaveFile`** isn't a class in the code: it's the JSON in `LocalSaveFile.json`, one key per part of the app (see `../04-data/save-file-schema.md`). It's drawn as a class here to show what it holds.

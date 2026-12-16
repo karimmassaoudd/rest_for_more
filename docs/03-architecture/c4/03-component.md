@@ -4,6 +4,8 @@ Inside the Flutter app: the main parts, which part uses which, and where each on
 
 ## Diagram
 
+### Focus, routines and progress
+
 ```mermaid
 flowchart TB
     screens["Screens<br>lib/screens, lib/widgets"]
@@ -12,8 +14,6 @@ flowchart TB
         focus["Focus sessions<br>SessionController, SessionStore"]
         routines["Routines<br>RoutineSessionController"]
         progress["Progress<br>ProgressOverview"]
-        auth["Auth<br>AuthService, AuthFlow"]
-        backup["Backup<br>BackupService"]
         blocking["BlockingService"]
         alerts["Notifications<br>TimerNotificationService"]
         history["History stores<br>sessions, routine days, unlocks"]
@@ -21,12 +21,10 @@ flowchart TB
     end
 
     plugin["Blocker plugin<br>Kotlin"]
-    savefile[("LocalSaveFile.json")]
     prefs[("SharedPreferences")]
-    clerk["Clerk"]
-    supabase["Supabase"]
+    savefile[("LocalSaveFile.json")]
 
-    screens --> focus & routines & progress & auth & backup
+    screens --> focus & routines & progress
     focus --> blocking
     routines --> blocking
     focus --> alerts
@@ -35,23 +33,49 @@ flowchart TB
     routines --> history
     progress --> history
     history --> data
-    backup --> data
     blocking --> plugin
+    focus -->|"running session"| prefs
+    data --> savefile
+
+    classDef component fill:#85bbf0,stroke:#5d82a8,color:#000000
+    classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
+    class screens,focus,routines,progress,blocking,alerts,history,data component
+    class plugin,savefile,prefs container
+```
+
+### Account and backup
+
+```mermaid
+flowchart TB
+    screens["Screens<br>Welcome, account screens, Profile"]
+
+    subgraph services ["Flutter app: services"]
+        auth["Auth<br>AuthService, AuthFlow"]
+        backup["Backup<br>BackupService"]
+        data["data_manager<br>one save file"]
+    end
+
+    clerk["Clerk"]
+    supabase["Supabase"]
+    plugin["Blocker plugin<br>Kotlin"]
+    savefile[("LocalSaveFile.json")]
+
+    screens --> auth & backup
+    auth -->|"login"| clerk
+    backup -->|"backups, delete-account"| supabase
+    backup -->|"whole save file"| data
     backup -->|"focus profiles"| plugin
     data --> savefile
-    focus -->|"running session"| prefs
-    auth --> clerk
-    backup --> supabase
 
     classDef component fill:#85bbf0,stroke:#5d82a8,color:#000000
     classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
     classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
-    class screens,focus,routines,progress,auth,backup,blocking,alerts,history,data component
-    class plugin,savefile,prefs container
+    class screens,auth,backup,data component
+    class plugin,savefile container
     class clerk,supabase external
 ```
 
-Arrows point from the part that calls to the part it uses. Light blue: parts of the Flutter app. Blue: the rest of the phone. Grey: cloud services.
+Two diagrams, so each fits on GitHub; `data_manager` is the same part in both. Arrows point from the part that calls to the part it uses. Light blue: parts of the Flutter app. Blue: the rest of the phone. Grey: cloud services.
 
 ## Where to start reading the code
 
