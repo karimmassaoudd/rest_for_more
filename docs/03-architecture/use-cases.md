@@ -1,21 +1,79 @@
 # Use cases
 
-Who uses the app for what: the actions a user can take, from the user's side.
+What a user can do with Rest For More, seen from the user's side. A guest can do everything on the phone; a signed-in user can also back up, load a backup and manage the account.
 
-<!-- TODO list from the handover checklist. Delete this section when the page is done. -->
+## Diagram
 
-## TODO
+```mermaid
+usecase-beta
+    direction LR
+    actor Guest
+    actor User("Signed-in user")
+    actor Android
 
-### Diagram
+    systemBoundary "Rest For More"
+        StartFocus("Start a focus session")
+        TakeBreak("Take a break")
+        Unlock("Use emergency unlock")
+        Block("Block distracting apps")
+        Profiles("Set up focus profiles")
+        FollowRoutine("Follow a morning or evening routine")
+        EndRoutine("End a routine early")
+        EditRoutines("Edit routines")
+        Progress("Check progress")
+        Settings("Change theme and language")
+        Manual("Read the manual")
+        ClearData("Clear data on this phone")
+        CreateAccount("Create an account or log in")
+        BackUp("Back up")
+        LoadBackup("Load a backup")
+        DeleteAccount("Delete account")
+    end
 
-- [ ] Mermaid `usecase-beta` (Mermaid 12+, still beta). First check GitHub can draw it: a mermaid block with only `info` shows GitHub's Mermaid version. If it can't, use a `flowchart LR` instead: actors on the left, use cases as rounded boxes, a subgraph as the app boundary
+    User --|> Guest
 
-### What it shows
+    Guest --> StartFocus
+    Guest --> Profiles
+    Guest --> FollowRoutine
+    Guest --> EditRoutines
+    Guest --> Progress
+    Guest --> Settings
+    Guest --> Manual
+    Guest --> ClearData
+    Guest --> CreateAccount
+    User --> BackUp
+    User --> LoadBackup
+    User --> DeleteAccount
+    Android --> Block
 
-- [ ] Actors: guest, signed-in user (can do everything a guest can, plus account and backup), Android (ends sessions on time, shows the block screen)
-- [ ] Use cases: start a focus session, set up focus profiles and blocked apps, follow a morning / evening routine, edit routines, use emergency unlock, check progress, change theme and language, create an account / log in, back up and load a backup, clear data on this phone, delete account
+    StartFocus ..> : include Block
+    FollowRoutine ..> : include Block
+    TakeBreak ..> : extend StartFocus
+    Unlock ..> : extend StartFocus
+    Unlock ..> : extend FollowRoutine
+    EndRoutine ..> : extend FollowRoutine
+```
 
-### What it explains
+- **A signed-in user is a guest plus more** (the arrow from "Signed-in user" to "Guest"): everything a guest can do, plus backup and account.
+- **Android is an actor** because it does part of the work: its accessibility service lets the app block apps, and its alarms end sessions on time.
+- **«include»:** starting a focus session or a routine always blocks apps. **«extend»:** a break, an emergency unlock or ending a routine early only happen sometimes, during one.
 
-- [ ] Short description per main use case under the diagram: goal, main steps, alternative paths, story (REST-xxx), test (T-number)
-- [ ] The guest / signed-in split: what needs an account and what doesn't
+## The main use cases
+
+| Use case                    | Actor          | Main steps                                                                                                        | Other paths                                                                 | Story              | Test     |
+| --------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------ | -------- |
+| Start a focus session       | Guest          | Pick a profile on Home → choose a time → Start → apps are blocked until the time is up                            | Permission missing: asked first. Blocking fails: nothing starts or is saved | Check              | T07, T12 |
+| Take a break                | Guest          | Take a break on the timer → 5 minutes → session continues, end time moves later                                   | None left, or session under 30 minutes: no break                            | Check              | —        |
+| Use emergency unlock        | Guest          | Open a blocked app → block screen → Emergency unlock → confirm → session or routine ends, unlock recorded         | "Stay focused" instead: counted as resisted                                 | REST-155, REST-156 | —        |
+| Set up focus profiles       | Guest          | Settings → Focus profiles → pick or create a profile → choose blocked and always-available apps, name, icon       | Built-in profiles can't be renamed or deleted                               | Check              | —        |
+| Follow a routine            | Guest          | Home → routine card → start a step → tick it off → next step → apps stay blocked until the routine's time is over | Refused while a focus session or the other routine runs                     | Check              | T13      |
+| End a routine early         | Guest          | Routine screen → End routine → confirm → apps unblocked, recorded as ended early                                  | —                                                                           | REST-193           | —        |
+| Edit routines               | Guest          | Settings → Routines → morning or evening → add, edit, reorder steps, set times → Save                             | Unsaved changes: "Discard changes?"                                         | Check              | —        |
+| Check progress              | Guest          | Progress tab → week summary, week strip, day card, distractions                                                   | No data yet: empty week                                                     | Check              | —        |
+| Clear data on this phone    | Guest          | Profile → Clear data → confirm → back to Home with empty data                                                     | Not possible while a session or routine runs                                | REST-188           | —        |
+| Create an account or log in | Guest          | Welcome, onboarding or Profile → Create account (email code) or Log in, or Continue with Google                   | Wrong code, forgot password (REST-108), Google cancelled                    | REST-115           | T19      |
+| Back up                     | Signed-in user | Profile → Back up now → "Last backup: …"; also automatically every week                                           | Offline: message, nothing changes                                           | REST-177, REST-178 | T15      |
+| Load a backup               | Signed-in user | Profile → Load my backup → confirm; or the offer after logging in on an empty phone                               | "Not now": not asked again for that backup                                  | REST-179, REST-180 | —        |
+| Delete account              | Signed-in user | Profile → Delete account → confirm → account and backup deleted → Welcome, phone data stays                       | Error: stays logged in, message, try again                                  | REST-181           | T20      |
+
+Fill in the "Check" cells from `../02-product/user-stories.md`.
